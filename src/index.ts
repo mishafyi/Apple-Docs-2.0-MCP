@@ -24,7 +24,7 @@ const SEARCH_GUIDE = `Apple's API docs, Human Interface Guidelines (HIG), App St
 Searched wrong, or not there:
 - Wrong: 0 results (describe the behavior in Apple's words), a 404 (take URLs and framework IDs such as "foundationmodels" from results), or one fuzzy hit for a guessed name (follow it: "ProgressRing" leads to ProgressView).
 - Not there: the word matches only another framework's term ("confetti" is an AVFoundation camera reaction), a wildcard symbol search in the framework finds nothing, and Xcode's DocumentationSearch returns only generic matches; look outside Apple's frameworks.
-- An existing API comes first under its exact name. Result counts mean nothing: searches fill about 20 slots.`;
+- An existing API comes first under its exact name. Result counts mean nothing: searches fill up to 50 slots.`;
 
 const server = new McpServer(PACKAGE, { instructions: SEARCH_GUIDE });
 registerTools(server);

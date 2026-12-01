@@ -21,7 +21,7 @@
 
 <br />
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 336,723 pages, and Sample Code with WWDC included" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 338,609 pages, and Sample Code with WWDC included" width="1200" />
 
 </div>
 
@@ -82,7 +82,7 @@ API、デザインガイドライン、App Storeの手続きについて質問�
 
 ### 🗺️ あらゆるページを名前で検索
 
-新ツールの `search_docs_map` により、336,723ページの中から任意のページを名前（またはその一部）からオフラインで検索できます：
+新ツールの `search_docs_map` により、338,609ページの中から任意のページを名前（またはその一部）からオフラインで検索できます：
 
 - APIシンボル：型、メソッド、プロパティ、enum case、マクロ
 - 記事およびサンプルコード
@@ -345,7 +345,7 @@ WWDCセッションは `data/wwdc/` にバンドルされているため、WWDC�
 
 ## 🗺️ Docs Map
 
-`api-map/apple-docs-map.tsv` には、Appleのナビゲーターインデックス、Human Interface Guidelines、App Store Connect Helpのナビゲーションから収集された336,723ページ（URL、タイトル、種別、テクノロジー、グループ、ツリー、テクノロジーID、BetaまたはDeprecatedマーク、およびそのページをサイドバーに掲載している他のテクノロジー）が一覧化されています。`search_docs_map` は使用中にこれをメモリ上に保持します。`npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` を実行すると、約10分で再構築できます。
+`api-map/apple-docs-map.tsv` には、Appleのナビゲーターインデックス、Human Interface Guidelines、App Store Connect Helpのナビゲーションから収集された338,609ページ（URL、タイトル、種別、テクノロジー、グループ、ツリー、テクノロジーID、BetaまたはDeprecatedマーク、およびそのページをサイドバーに掲載している他のテクノロジー）が一覧化されています。`search_docs_map` は使用中にこれをメモリ上に保持します。`npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` を実行すると、約10分で再構築できます。
 
 ## 🧪 開発
 

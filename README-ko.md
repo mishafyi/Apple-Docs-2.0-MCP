@@ -21,7 +21,7 @@
 
 <br />
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: 에이전트에 최적화된 문서 검색, 336,723개 페이지의 전체 인덱스, Sample Code 및 WWDC 포함" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: 에이전트에 최적화된 문서 검색, 338,609개 페이지의 전체 인덱스, Sample Code 및 WWDC 포함" width="1200" />
 
 </div>
 
@@ -82,7 +82,7 @@ API, 디자인 가이드라인, 또는 App Store 프로세스에 대해 질문�
 
 ### 🗺️ 이름으로 모든 페이지 찾기
 
-새로운 도구인 `search_docs_map`은 오프라인에서 이름 전체 또는 일부로 336,723개 페이지 중 원하는 페이지를 찾아냅니다:
+새로운 도구인 `search_docs_map`은 오프라인에서 이름 전체 또는 일부로 338,609개 페이지 중 원하는 페이지를 찾아냅니다:
 
 - API 심볼: 타입, 메서드, 프로퍼티, enum 케이스, 매크로
 - 아티클 및 샘플 코드
@@ -345,7 +345,7 @@ WWDC 세션은 `data/wwdc/`에 번들로 포함되어 있어, WWDC 도구가 속
 
 ## 🗺️ Docs Map
 
-`api-map/apple-docs-map.tsv`는 Apple의 네비게이터 인덱스, Human Interface Guidelines, App Store Connect Help의 네비게이션에서 가져온 336,723개 페이지(URL, 제목, kind, 기술, 그룹, 트리, 해당 기술의 ID, Beta 또는 Deprecated 표시, 사이드바에 해당 페이지가 나열된 기타 기술들)를 나열합니다. `search_docs_map`은 사용 중일 때 이를 메모리에 유지합니다. `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` 명령으로 약 10분 만에 이를 다시 빌드할 수 있습니다.
+`api-map/apple-docs-map.tsv`는 Apple의 네비게이터 인덱스, Human Interface Guidelines, App Store Connect Help의 네비게이션에서 가져온 338,609개 페이지(URL, 제목, kind, 기술, 그룹, 트리, 해당 기술의 ID, Beta 또는 Deprecated 표시, 사이드바에 해당 페이지가 나열된 기타 기술들)를 나열합니다. `search_docs_map`은 사용 중일 때 이를 메모리에 유지합니다. `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` 명령으로 약 10분 만에 이를 다시 빌드할 수 있습니다.
 
 ## 🧪 개발
 

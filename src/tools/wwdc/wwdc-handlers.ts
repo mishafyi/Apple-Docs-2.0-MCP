@@ -1,4 +1,4 @@
-import type { TranscriptData, WWDCVideo, YearIndex } from '../../types/wwdc.js';
+import type { GlobalMetadata, TranscriptData, WWDCVideo, YearIndex } from '../../types/wwdc.js';
 import { sessionTextFolder } from './text-export.js';
 import { WWDC_CONFIG } from '../../utils/constants.js';
 import {
@@ -16,6 +16,12 @@ function loadSessions(entries: SessionEntry[]): Promise<WWDCVideo[]> {
   return Promise.all(entries.map((entry) => loadVideoData(entry.year, entry.id)));
 }
 
+/** The topic a parameter names, by its ID ("swift") or its name ("Swift"), in any case */
+function namedTopic(metadata: GlobalMetadata, topic: string | undefined): GlobalMetadata['topics'][number] | undefined {
+  const wanted = topic?.toLowerCase();
+  return metadata.topics.find((one) => one.id === wanted || one.name.toLowerCase() === wanted);
+}
+
 /**
  * List WWDC videos, from the year and topic indexes: they hold every field the list shows, so no session file is read
  */
@@ -26,15 +32,15 @@ export async function handleListWWDCVideos(
   limit: number,
 ): Promise<string> {
   const metadata = await loadGlobalMetadata();
-  // A topic ID is one the bundled data lists ("swift", "swiftui-ui-frameworks"); other text is a word to find
-  const isTopicId = metadata.topics.some(t => t.id === topic);
+  // A topic the bundled data lists, by ID or name ("swift", "Swift"); other text is a word to find
+  const topicId = namedTopic(metadata, topic)?.id;
   const oneYear = year && year !== 'all' ? year : undefined;
-  const entries = topic && isTopicId
-    ? (await loadTopicIndex(topic)).videos.filter((entry) => !oneYear || entry.year === oneYear)
+  const entries = topicId
+    ? (await loadTopicIndex(topicId)).videos.filter((entry) => !oneYear || entry.year === oneYear)
     : (await Promise.all((oneYear ? [oneYear] : metadata.years).map((one) => loadYearIndex(one)))).flatMap((index) => index.videos);
   const topicLower = topic?.toLowerCase() ?? '';
   const found = entries.filter((entry) =>
-    (!topic || isTopicId || entry.topics.some((name) => name.toLowerCase().includes(topicLower)) ||
+    (!topic || topicId || entry.topics.some((name) => name.toLowerCase().includes(topicLower)) ||
       entry.title.toLowerCase().includes(topicLower)) &&
     (hasCode === undefined || entry.hasCode === hasCode));
   return formatVideoList(found.slice(0, limit), found.length, year, topic, hasCode);
@@ -146,9 +152,9 @@ export async function handleGetWWDCCodeExamples(
   }> = [];
 
   const yearsToSearch = year ? [year] : metadata.years;
-  const isTopicId = metadata.topics.some(t => t.id === topic);
+  const topicId = namedTopic(metadata, topic)?.id;
   // A session is its year and number: numbers repeat from year to year
-  const topicSessions = topic && isTopicId ? new Set((await loadTopicIndex(topic)).videos.map((v) => v.dataFile)) : undefined;
+  const topicSessions = topicId ? new Set((await loadTopicIndex(topicId)).videos.map((v) => v.dataFile)) : undefined;
 
   for (const y of yearsToSearch) {
     const yearIndex = await loadYearIndex(y);
@@ -496,7 +502,7 @@ export async function handleBrowseWWDCTopics(
     return content;
   }
 
-  const topic = metadata.topics.find(t => t.id === topicId);
+  const topic = namedTopic(metadata, topicId);
   if (!topic) {
     return `Topic "${topicId}" not found. Available topics: ${metadata.topics.map(t => t.id).join(', ')}`;
   }
@@ -506,7 +512,7 @@ export async function handleBrowseWWDCTopics(
   content += `**URL:** [${topic.url}](${topic.url})\n\n`;
 
   if (includeVideos) {
-    const topicIndex = await loadTopicIndex(topicId);
+    const topicIndex = await loadTopicIndex(topic.id);
 
     let videosToShow = topicIndex.videos;
     if (year && year !== 'all') {

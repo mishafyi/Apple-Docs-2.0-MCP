@@ -21,7 +21,7 @@
 
 <br />
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 336,723 pages, and Sample Code with WWDC included" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 338,609 pages, and Sample Code with WWDC included" width="1200" />
 
 </div>
 
@@ -90,7 +90,7 @@ it finds.
 
 ### 🗺️ Look up any page by name
 
-A new tool, `search_docs_map`, finds any of 336,723 pages by name, or part of one, offline:
+A new tool, `search_docs_map`, finds any of 338,609 pages by name, or part of one, offline:
 
 - API symbols: types, methods, properties, enum cases, macros
 - articles and sample code
@@ -373,7 +373,7 @@ lists keeps its stored data.
 
 ## 🗺️ Docs Map
 
-`api-map/apple-docs-map.tsv` lists 336,723 pages (URL, title, kind, technology, group, tree, the technology's ID, Beta
+`api-map/apple-docs-map.tsv` lists 338,609 pages (URL, title, kind, technology, group, tree, the technology's ID, Beta
 or Deprecated marks, and the other technologies whose sidebars list the page) from Apple's navigator indexes, the Human
 Interface Guidelines and App Store Connect Help's navigation. `search_docs_map` keeps it in memory while in use.
 `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` rebuilds it in about 10 minutes.

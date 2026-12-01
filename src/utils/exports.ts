@@ -36,10 +36,17 @@ export async function writeTsv<C extends string>(name: string, columns: readonly
   return file;
 }
 
-/** A folder of text files, written the first time it's asked for; `files` maps each file's path inside it to its text */
+/** The file a folder export writes last: a folder without it is incomplete */
+const COMPLETE_MARKER = '.complete';
+
+/**
+ * A folder of text files, written when it's asked for and incomplete; `files` maps each file's path inside it to its
+ * text. macOS's cleanup of the temporary directory deletes files unused for days but keeps their folders, so a folder
+ * that exists can still be empty.
+ */
 export async function writeFolderOnce(name: string, files: () => Promise<Array<[string, string]>>): Promise<string> {
   const folder = exportPath(name);
-  if (existsSync(folder)) {
+  if (existsSync(path.join(folder, COMPLETE_MARKER))) {
     return folder;
   }
   const partial = `${folder}.${process.pid}.tmp`;
@@ -47,6 +54,8 @@ export async function writeFolderOnce(name: string, files: () => Promise<Array<[
     await mkdir(path.dirname(path.join(partial, relative)), { recursive: true });
     await writeFile(path.join(partial, relative), text);
   }
+  await writeFile(path.join(partial, COMPLETE_MARKER), '');
+  await rm(folder, { recursive: true, force: true });
   try {
     await rename(partial, folder);
   } catch (error) {

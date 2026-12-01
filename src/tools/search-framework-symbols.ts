@@ -6,40 +6,23 @@ import { APPLE_URLS } from '../utils/constants.js';
 import { technologyId, technologyNames } from './list-technologies.js';
 import type { RenderIndex, RenderIndexNode } from '../types/docc.js';
 
-function findSymbolsRecursive(
+/** Every page of the index tree that matches, in the index's order, each once: an index can list a page under two groups */
+function findSymbols(
   items: RenderIndexNode[],
   symbolType: string,
   namePattern: string | undefined,
-  limit: number,
-  symbols: RenderIndexNode[],
-): boolean {
+  found: Map<string | undefined, RenderIndexNode>,
+): void {
   for (const item of items) {
-    if (symbols.length >= limit) {
-      return true;
+    // Group markers head the symbols that follow them
+    if (item.type !== 'groupMarker' && (symbolType === 'all' || item.type === symbolType) &&
+      (!namePattern || matchesPattern(item, namePattern)) && !found.has(item.path)) {
+      found.set(item.path, item);
     }
-
-    // Group markers head the symbols that follow them, and an index can list one symbol under two groups
-    if (item.type !== 'groupMarker' && (symbolType === 'all' || item.type === symbolType)) {
-      if ((!namePattern || matchesPattern(item, namePattern)) && !symbols.some(symbol => symbol.path === item.path)) {
-        symbols.push(item);
-      }
-    }
-
-    if (item.children && symbols.length < limit) {
-      const limitReached = findSymbolsRecursive(
-        item.children,
-        symbolType,
-        namePattern,
-        limit,
-        symbols,
-      );
-      if (limitReached) {
-        return true;
-      }
+    if (item.children) {
+      findSymbols(item.children, symbolType, namePattern, found);
     }
   }
-
-  return false;
 }
 
 export async function searchFrameworkSymbols(
@@ -59,8 +42,9 @@ export async function searchFrameworkSymbols(
     return `${name}'s index has no Swift pages. Its languages: ${availableLanguages.join(', ')}`;
   }
 
-  const symbols: RenderIndexNode[] = [];
-  findSymbolsRecursive(indexItems, symbolType, namePattern, limit, symbols);
+  const found = new Map<string | undefined, RenderIndexNode>();
+  findSymbols(indexItems, symbolType, namePattern, found);
+  const symbols = [...found.values()].slice(0, limit);
 
   // Apple's own kinds, as the index names them and the docs map prints them
   const scope = `${namePattern ? ` matching "${namePattern}"` : ''}${symbolType === 'all' ? '' : ` of kind ${symbolType}`}`;
@@ -69,7 +53,7 @@ export async function searchFrameworkSymbols(
   if (symbols.length === 0) {
     result += `No page in the ${name} index${scope}.\n`;
   } else {
-    result += `**Found:** ${symbols.length} ${symbols.length === 1 ? 'page' : 'pages'}\n\n`;
+    result += `**Found:** ${found.size} ${found.size === 1 ? 'page' : 'pages'}${found.size > symbols.length ? `, showing ${symbols.length}` : ''}\n\n`;
 
     if (symbolType === 'all') {
       for (const [type, items] of Map.groupBy(symbols, (symbol) => symbol.type ?? 'other')) {

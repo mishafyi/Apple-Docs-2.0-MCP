@@ -11,6 +11,8 @@ import { CACHE_TTL } from '../utils/constants.js';
  * holds the IDs of the other technologies whose sidebars list the page
  */
 const MAP_PATH = fileURLToPath(new URL('../../api-map/apple-docs-map.tsv', import.meta.url));
+/** The file beside a map holding the day it was built, YYYY-MM-DD: a file's own date is the day npm installed it */
+export const builtPathOf = (mapPath: string): string => `${mapPath.replace(/\.tsv$/, '')}-built.txt`;
 /** The map's columns, which `scripts/build-docs-map.ts` writes in this order */
 export const MAP_COLUMNS = ['url', 'title', 'kind', 'technology', 'group', 'tree', 'technology_id', 'marks', 'listed_in'] as const;
 
@@ -29,7 +31,8 @@ interface DocsMap {
   /** Each technology's ID by its name and by its ID, lowercase, as the rows pair them */
   technologyIds: Map<string, string>;
   kinds: Set<string>;
-  built: Date;
+  /** The day the map was built, YYYY-MM-DD */
+  built: string;
 }
 
 /**
@@ -41,10 +44,10 @@ const mapCache = new LRUCache<string, DocsMap>({
   ttl: CACHE_TTL.DOCS_MAP_IDLE,
   updateAgeOnGet: true,
   ttlAutopurge: true,
-  fetchMethod: async (modified) => parseMap(await readFile(MAP_PATH, 'utf8'), new Date(Number(modified))),
+  fetchMethod: async () => parseMap(await readFile(MAP_PATH, 'utf8'), (await readFile(builtPathOf(MAP_PATH), 'utf8')).trim()),
 });
 
-function parseMap(text: string, built: Date): DocsMap {
+function parseMap(text: string, built: string): DocsMap {
   const [header = '', ...lines] = text.split('\n');
   const names = header.split('\t');
   const column = Object.fromEntries(MAP_COLUMNS.map((name) => {
@@ -91,10 +94,9 @@ export async function handleSearchDocsMap(query: string, technologies: string[] 
       (kind === undefined || row[column.kind] === kind))
     .map((row) => ({ row, title: row[column.title] ?? '', key: `${row[column.title]}\t${row[column.technology]}\t${row[column.url]}` }))
     .sort((a, b) => a.title.length - b.title.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  const date = map.built.toLocaleDateString('en-CA');
   const scope = [technologies ? ` in ${technologies.join(', ')}` : '', kind ? ` of kind ${kind}` : ''].join('');
   if (hits.length === 0) {
-    return `No page${scope} in the docs map (built ${date}) has "${query}" in its title. ` +
+    return `No page${scope} in the docs map (built ${map.built}) has "${query}" in its title. ` +
       'Search by what it does with search_apple_docs.';
   }
   const shown = hits.slice(0, limit);
@@ -103,7 +105,7 @@ export async function handleSearchDocsMap(query: string, technologies: string[] 
   return [
     `# Docs map: "${query}"${scope}`,
     '',
-    `${count}. The map was built ${date}; read a page with get_apple_doc_content.`,
+    `${count}. The map was built ${map.built}; read a page with get_apple_doc_content.`,
     '',
     ...shown.map(({ row }) => {
       // The tree is the page's place in its technology's sidebar; its last part, the page it sits under

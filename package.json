@@ -1,6 +1,6 @@
 {
   "name": "apple-docs-2.0-mcp",
-  "version": "3.0.0",
+  "version": "3.0.2",
   "description": "MCP server for Apple Developer Documentation: API reference, Human Interface Guidelines, App Store Connect Help, sample code and 1,700 WWDC sessions with transcripts and code. A fork of Apple Docs MCP.",
   "keywords": [
     "mcp",
@@ -46,7 +46,8 @@
   "files": [
     "dist",
     "data",
-    "api-map/apple-docs-map.tsv"
+    "api-map/apple-docs-map.tsv",
+    "api-map/apple-docs-map-built.txt"
   ],
   "engines": {
     "node": "^22.22.2 || ^24.15.0 || >=26.0.0"

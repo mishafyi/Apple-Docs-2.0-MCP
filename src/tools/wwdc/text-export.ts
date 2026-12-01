@@ -6,12 +6,14 @@ import { writeFolderOnce } from '../../utils/exports.js';
 import { loadGlobalMetadata, loadVideoData, loadYearIndex, transcriptText } from '../../utils/wwdc-data-source.js';
 import type { WWDCVideo } from '../../types/wwdc.js';
 
-let folder: Promise<string> | undefined;
+let writing: Promise<string> | undefined;
 
-/** The folder of session texts, written the first time any server on this machine asks for this version of the data */
+/**
+ * The folder of session texts for this version of the data, written when a call finds it missing or incomplete: each
+ * call checks again, as the system can empty it while the server runs
+ */
 export function sessionTextFolder(): Promise<string> {
-  // A failed write is tried again by the next call
-  folder ??= loadGlobalMetadata().then((metadata) =>
+  writing ??= loadGlobalMetadata().then((metadata) =>
     writeFolderOnce(`wwdc-${metadata.lastUpdated.replace(/[^0-9A-Za-z]+/g, '-')}`, async () => {
       const files: Array<[string, string]> = [];
       for (const year of metadata.years) {
@@ -22,11 +24,10 @@ export function sessionTextFolder(): Promise<string> {
         }
       }
       return files;
-    })).catch((error: unknown) => {
-    folder = undefined;
-    throw error;
+    })).finally(() => {
+    writing = undefined;
   });
-  return folder;
+  return writing;
 }
 
 function sessionText(video: WWDCVideo): string {

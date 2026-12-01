@@ -50,6 +50,10 @@ export async function fetchHelpPage(url: string): Promise<string> {
   for (const link of article.querySelectorAll('a[href]')) {
     link.setAttribute('href', new URL(link.getAttribute('href') ?? '', url).href);
   }
+  // Each screenshot comes twice, for the light and the dark theme; the page shows one
+  for (const image of article.querySelectorAll('img.theme-dark-image')) {
+    image.remove();
+  }
   // An empty alt marks a decorative image, such as a device icon beside its screenshot sizes
   for (const image of article.querySelectorAll('img')) {
     if (image.getAttribute('alt')) {

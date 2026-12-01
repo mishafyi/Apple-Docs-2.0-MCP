@@ -21,7 +21,7 @@
 
 <br />
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP：专为智能体优化的文档搜索、包含 336,723 个页面的完整索引，以及内置的 Sample Code 与 WWDC" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP：专为智能体优化的文档搜索、包含 338,609 个页面的完整索引，以及内置的 Sample Code 与 WWDC" width="1200" />
 
 </div>
 
@@ -82,7 +82,7 @@ Apple Docs 2.0 MCP 保留了 Apple Docs MCP 1.0.26 的全部功能，并修复�
 
 ### 🗺️ 按名称查找任意页面
 
-全新工具 `search_docs_map` 支持离线通过全名或部分名称查找全部 336,723 个页面中的任意一个：
+全新工具 `search_docs_map` 支持离线通过全名或部分名称查找全部 338,609 个页面中的任意一个：
 
 - API 符号：类型、方法、属性、枚举成员、宏
 - 技术文章和示例代码
@@ -345,7 +345,7 @@ WWDC 讲座数据打包内置于 `data/wwdc/` 中，因此 WWDC 工具支持完�
 
 ## 🗺️ 文档索引图（Docs Map）
 
-`api-map/apple-docs-map.tsv` 汇总了来自 Apple 导航索引（navigator indexes）、Human Interface Guidelines 及 App Store Connect Help 导航的 336,723 个页面（包含 URL、标题、类别、技术所属、组、树结构、技术 ID、Beta 或 Deprecated 标记，以及在其侧边栏中收录该页面的其他技术）。`search_docs_map` 在使用期间会将其常驻内存。运行 `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` 大约需要 10 分钟来重新构建该文件。
+`api-map/apple-docs-map.tsv` 汇总了来自 Apple 导航索引（navigator indexes）、Human Interface Guidelines 及 App Store Connect Help 导航的 338,609 个页面（包含 URL、标题、类别、技术所属、组、树结构、技术 ID、Beta 或 Deprecated 标记，以及在其侧边栏中收录该页面的其他技术）。`search_docs_map` 在使用期间会将其常驻内存。运行 `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` 大约需要 10 分钟来重新构建该文件。
 
 ## 🧪 开发
 

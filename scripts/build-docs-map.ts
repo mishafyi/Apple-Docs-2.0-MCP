@@ -11,7 +11,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { RenderIndex, RenderIndexNode, RenderNode } from '../src/types/docc.js';
 import { isTopicReference } from '../src/types/docc.js';
 import { helpPagesOf, helpTitleOf } from '../src/tools/help-pages.js';
-import { MAP_COLUMNS } from '../src/tools/search-docs-map.js';
+import { MAP_COLUMNS, builtPathOf } from '../src/tools/search-docs-map.js';
 import { APPLE_PATHS, APPLE_URLS } from '../src/utils/constants.js';
 import { tsv } from '../src/utils/exports.js';
 import { httpClient } from '../src/utils/http-client.js';
@@ -140,6 +140,7 @@ async function buildMap(out: string): Promise<void> {
     marks: [row.beta ? 'beta' : '', row.deprecated ? 'deprecated' : ''].filter(Boolean),
     listed_in: row.listedIn,
   }))));
+  await writeFile(builtPathOf(out), `${new Date().toLocaleDateString('en-CA')}\n`);
   console.log(JSON.stringify({ event: 'docs_map_built', out, pages: pages.length,
     listedElsewhere: pages.filter((row) => row.listedIn.length > 0).length, rows: rows.length,
     technologies: technologies.length, failed }));

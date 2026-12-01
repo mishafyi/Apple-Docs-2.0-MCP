@@ -7,12 +7,12 @@
     "url": "https://github.com/mishafyi/Apple-Docs-2.0-MCP",
     "source": "github"
   },
-  "version": "3.0.0",
+  "version": "3.0.2",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "apple-docs-2.0-mcp",
-      "version": "3.0.0",
+      "version": "3.0.2",
       "transport": {
         "type": "stdio"
       }

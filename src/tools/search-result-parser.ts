@@ -33,29 +33,31 @@ export function parseSearchResult(result: ApiSearchResult): SearchResult | null 
   if (WWDC_URLS.SESSION_LINK.test(link)) {
     return parseWWDCSession(metadata, link);
   }
+  // The text Apple's search page shows: its description drops inline code ("push the view onto a ."), the excerpt keeps it
+  const excerpt = result.excerpt === '' ? undefined : result.excerpt;
   if (metadata.sourceURL?.includes(APPLE_PATHS.HELP)) {
-    return parseHelpPage(metadata);
+    return parseHelpPage(metadata, excerpt);
   }
-  return parseDocumentationPage(metadata);
+  return parseDocumentationPage(metadata, excerpt);
 }
 
 /**
  * A documentation, guideline, tutorial or sample-code page
  */
-function parseDocumentationPage(metadata: Metadata): SearchResult | null {
+function parseDocumentationPage(metadata: Metadata, excerpt: string | undefined): SearchResult | null {
   const { title, permalink, kind, description, hierarchy } = metadata;
   // A download (a sample's zip) isn't a page
   if (!title || !permalink || convertToJsonApiUrl(permalink) === null || permalink.includes('.zip')) {
     return null;
   }
-  return { title, url: permalink, kind, description: description ?? '', framework: hierarchy?.split(' > ')[0] };
+  return { title, url: permalink, kind, description: excerpt ?? description ?? '', framework: hierarchy?.split(' > ')[0] };
 }
 
 /**
  * An App Store Connect Help page, whose title carries its place and the product: "Platform version information - App
  * information - Reference - App Store Connect - Help". Apple lists each page twice, with and without a final slash.
  */
-function parseHelpPage(metadata: Metadata): SearchResult | null {
+function parseHelpPage(metadata: Metadata, excerpt: string | undefined): SearchResult | null {
   const parts = (metadata.title ?? '').split(' - ');
   const product = parts.slice(-2).join(' ');
   const [section] = parts.slice(1, -2);
@@ -66,7 +68,7 @@ function parseHelpPage(metadata: Metadata): SearchResult | null {
     // The help's own front page is titled with the product alone
     title: parts.length > 2 ? parts[0] ?? '' : product,
     url: metadata.sourceURL.replace(/\/$/, ''),
-    description: metadata.description ?? '',
+    description: excerpt ?? metadata.description ?? '',
     framework: section ? `${product} › ${section}` : product,
   };
 }
