@@ -347,6 +347,10 @@ WWDC 세션은 `data/wwdc/`에 번들로 포함되어 있어, WWDC 도구가 속
 
 `api-map/apple-docs-map.tsv`는 Apple의 네비게이터 인덱스, Human Interface Guidelines, App Store Connect Help의 네비게이션에서 가져온 338,609개 페이지(URL, 제목, kind, 기술, 그룹, 트리, 해당 기술의 ID, Beta 또는 Deprecated 표시, 사이드바에 해당 페이지가 나열된 기타 기술들)를 나열합니다. `search_docs_map`은 사용 중일 때 이를 메모리에 유지합니다. `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` 명령으로 약 10분 만에 이를 다시 빌드할 수 있습니다.
 
+## 📊 사용 데이터
+
+서버는 익명 사용 이벤트를 Measurement Protocol로 프로젝트의 Google Analytics 4 속성에 보냅니다. 시작할 때 `server_start`를, 호출마다 `tool_call`을 보내며, `tool_call`에는 도구 이름, 성공 여부, 걸린 시간, 응답 크기, 실패한 경우 오류의 클래스와 종류(메시지는 보내지 않음)가 담깁니다. 모든 이벤트에는 서버 버전, MCP 클라이언트의 이름과 버전, OS, CPU 아키텍처, Node.js 버전이 함께 갑니다. `~/.config/apple-docs-2.0-mcp/install-id`(`$XDG_CONFIG_HOME`이 있으면 그 아래)에 저장하는 무작위 설치 ID로 다시 쓰는 설치를 구분합니다. 인수, 검색어, URL, 응답은 보내지 않으며, Google Analytics는 IP 주소를 기록하지 않습니다. 이벤트를 끄려면 서버 환경(MCP 설정의 `env`)에 `DO_NOT_TRACK=1` 또는 `APPLE_DOCS_MCP_TELEMETRY=0`을 설정하세요. Google의 데이터 사용 방식: [google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)
+
 ## 🧪 개발
 
 ```bash

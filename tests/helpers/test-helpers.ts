@@ -7,7 +7,7 @@ import { registerTools } from '../../src/tools/handlers.js';
 /** A client connected to a server with every tool registered, over the SDK's in-memory transport */
 export async function connectClient(): Promise<Client> {
   const server = new McpServer({ name: 'apple-docs-mcp', version: 'test' });
-  registerTools(server);
+  registerTools(server, (_tool, handler) => handler);
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: 'test', version: 'test' });
   await Promise.all([server.connect(serverSide), client.connect(clientSide)]);

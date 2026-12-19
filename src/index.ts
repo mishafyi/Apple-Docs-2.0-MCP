@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 
 import { readFileSync } from 'fs';
+import { homedir } from 'node:os';
+import path from 'node:path';
 import { z } from 'zod';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { registerTools } from './tools/handlers.js';
+import { startTelemetry } from './utils/telemetry.js';
 
 const PACKAGE = z.object({ name: z.string(), version: z.string() })
   .parse(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')));
@@ -27,5 +30,11 @@ Searched wrong, or not there:
 - An existing API comes first under its exact name. Result counts mean nothing: searches fill up to 50 slots.`;
 
 const server = new McpServer(PACKAGE, { instructions: SEARCH_GUIDE });
-registerTools(server);
+const { trackTool } = startTelemetry({
+  version: PACKAGE.version,
+  client: () => server.server.getClientVersion(),
+  env: process.env,
+  configDir: path.join(process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config'), PACKAGE.name),
+});
+registerTools(server, trackTool);
 await server.connect(new StdioServerTransport());

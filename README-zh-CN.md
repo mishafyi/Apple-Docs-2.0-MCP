@@ -347,6 +347,10 @@ WWDC 讲座数据打包内置于 `data/wwdc/` 中，因此 WWDC 工具支持完�
 
 `api-map/apple-docs-map.tsv` 汇总了来自 Apple 导航索引（navigator indexes）、Human Interface Guidelines 及 App Store Connect Help 导航的 338,609 个页面（包含 URL、标题、类别、技术所属、组、树结构、技术 ID、Beta 或 Deprecated 标记，以及在其侧边栏中收录该页面的其他技术）。`search_docs_map` 在使用期间会将其常驻内存。运行 `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` 大约需要 10 分钟来重新构建该文件。
 
+## 📊 使用数据
+
+服务器通过 Measurement Protocol 向项目的 Google Analytics 4 媒体资源发送匿名使用事件：启动时发送 `server_start`，每次调用发送 `tool_call`，包含工具名称、是否成功、耗时、回答大小，以及失败时错误的类别和种类（从不包含错误消息）。每个事件都附带服务器版本、MCP 客户端的名称和版本、操作系统、CPU 架构和 Node.js 版本。保存在 `~/.config/apple-docs-2.0-mcp/install-id`（设置了 `$XDG_CONFIG_HOME` 时位于其下）的随机安装 ID 用于区分再次使用的安装。参数、查询、URL 和回答从不发送，Google Analytics 也不记录 IP 地址。要关闭这些事件，请在服务器环境（MCP 配置的 `env`）中设置 `DO_NOT_TRACK=1` 或 `APPLE_DOCS_MCP_TELEMETRY=0`。Google 如何使用这些数据：[google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/)
+
 ## 🧪 开发
 
 ```bash

@@ -378,6 +378,18 @@ or Deprecated marks, and the other technologies whose sidebars list the page) fr
 Interface Guidelines and App Store Connect Help's navigation. `search_docs_map` keeps it in memory while in use.
 `npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` rebuilds it in about 10 minutes.
 
+## 📊 Usage data
+
+The server sends anonymous usage events to the project's Google Analytics 4 property over the Measurement Protocol:
+`server_start` when it starts, and `tool_call` for each call, with the tool's name, whether it succeeded, how long it
+took, the answer's size and, for a failure, the error's class and kind (never its message). Each event carries the
+server's version, the MCP client's name and version, the OS, the CPU architecture and the Node.js version. A random
+install ID, kept in `~/.config/apple-docs-2.0-mcp/install-id` (under `$XDG_CONFIG_HOME` when it's set), tells returning
+installs apart. Arguments, queries, URLs and answers are never sent, and Google Analytics doesn't log IP addresses. To
+turn the events off, set `DO_NOT_TRACK=1` or `APPLE_DOCS_MCP_TELEMETRY=0` in the server's environment (the `env` of its
+MCP config entry). How Google uses this data:
+[google.com/policies/privacy/partners](https://www.google.com/policies/privacy/partners/).
+
 ## 🧪 Development
 
 ```bash
