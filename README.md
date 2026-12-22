@@ -8,6 +8,8 @@
 
 **Building your next iOS app with an agent? Let it read Apple's own docs first: fewer rewrites, fewer interruptions.**
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mishafyi-apple-docs-2-0-mcp-5676e27f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mishafyi-apple-docs-2-0-mcp-5676e27f)
+
 [![npm version](https://img.shields.io/npm/v/apple-docs-2.0-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/apple-docs-2.0-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-7_tools-5c4ee5?style=flat-square)](#️-available-tools)
 [![Node.js](https://img.shields.io/node/v/apple-docs-2.0-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
