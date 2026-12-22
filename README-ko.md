@@ -8,6 +8,8 @@
 
 **에이전트와 함께 다음 iOS 앱을 개발하고 계신가요? Apple의 공식 문서부터 먼저 읽게 하세요. 코드 재작성과 흐름 끊김이 줄어듭니다.**
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-mishafyi-apple-docs-2-0-mcp-5676e27f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-mishafyi-apple-docs-2-0-mcp-5676e27f)
+
 [![npm version](https://img.shields.io/npm/v/apple-docs-2.0-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/apple-docs-2.0-mcp)
 [![MCP tools](https://img.shields.io/badge/MCP-7_tools-5c4ee5?style=flat-square)](#️-제공-도구)
 [![Node.js](https://img.shields.io/node/v/apple-docs-2.0-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
