@@ -382,6 +382,11 @@ npm run types:captured         # from captured responses (quicktype)
 
 构建完成后，在你的 MCP 客户端中重启或重新连接服务器。
 
+## 🧩 搭配使用
+
+- [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP)：让智能体在 Figma 中绘制应用界面，并能读取这些界面。
+- [OpenDesign MCP](https://github.com/mishafyi/OpenDesign-MCP)：帮智能体找到现成的 Web 组件，不必自己从头编写。
+
 ## 🙏 致谢
 
 Apple Docs 2.0 MCP 基于 [kimsungwhee](https://github.com/kimsungwhee) 的 [Apple Docs MCP](https://github.com/kimsungwhee/apple-docs-mcp) 构建，继承了其原有的工具、WWDC 数据与基础架构。

@@ -421,6 +421,11 @@ npm run types:captured         # from captured responses (quicktype)
 
 After a build, restart or reconnect the server in your MCP client.
 
+## 🧩 Works well with
+
+- [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP): lets your agent draw your app's screens in Figma, and read them back.
+- [OpenDesign MCP](https://github.com/mishafyi/OpenDesign-MCP): finds ready-made web components, so your agent doesn't write its own.
+
 ## 🙏 Credits
 
 Apple Docs 2.0 MCP builds on [Apple Docs MCP](https://github.com/kimsungwhee/apple-docs-mcp) by

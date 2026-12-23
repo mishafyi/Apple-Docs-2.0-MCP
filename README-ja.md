@@ -382,6 +382,11 @@ npm run types:captured         # from captured responses (quicktype)
 
 ビルド後、MCPクライアントでサーバーを再起動または再接続してください。
 
+## 🧩 一緒に使うと便利
+
+- [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP)：エージェントがFigmaでアプリの画面を描き、読み取れるようにします。
+- [OpenDesign MCP](https://github.com/mishafyi/OpenDesign-MCP)：既製のWebコンポーネントを探し、エージェントが一から書かずに済むようにします。
+
 ## 🙏 クレジット
 
 Apple Docs 2.0 MCPは、[kimsungwhee](https://github.com/kimsungwhee)氏による[Apple Docs MCP](https://github.com/kimsungwhee/apple-docs-mcp)をベースに構築されており、そのツール、WWDCデータ、構造を出発点としています。
