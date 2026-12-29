@@ -7,7 +7,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { HttpStatusError, RequestFailedError } from '../../src/utils/http-client.js';
-import { startTelemetry } from '../../src/utils/telemetry.js';
+import { RESULTS, startTelemetry } from '../../src/utils/telemetry.js';
 
 const client = (): { name: string; version: string } => ({ name: 'test-client', version: '1.2.3' });
 
@@ -43,9 +43,9 @@ describe('usage events', () => {
   });
 
   it('sends server_start with first_run 1, then 0 with the same stored install ID', async () => {
-    start({});
+    start({}).started();
     await vi.waitFor(() => expect(events()).toHaveLength(1));
-    start({});
+    start({}).started();
     await vi.waitFor(() => expect(events()).toHaveLength(2));
 
     const stored = (await readFile(path.join(configDir, 'install-id'), 'utf8')).trim();
@@ -62,7 +62,7 @@ describe('usage events', () => {
       ({ content: [{ type: 'text' as const, text: `pages for ${query}` }] }));
     expect(await tracked({ query: 'secret-query' })).toEqual({ content: [{ type: 'text', text: 'pages for secret-query' }] });
 
-    await vi.waitFor(() => expect(events()).toHaveLength(2));
+    await vi.waitFor(() => expect(events()).toHaveLength(1));
     const call = events().find((event) => event.name === 'tool_call');
     expect(call?.params).toMatchObject({
       tool: 'search_apple_docs', ok: 1, result_kb: 1, client: 'test-client', client_version: '1.2.3', version: '9.9.9',
@@ -89,12 +89,37 @@ describe('usage events', () => {
     await sdkClient.close();
   });
 
+  it('sends nothing before a client has connected, and marks the maintainer\'s own events', async () => {
+    const own = start({ APPLE_DOCS_MCP_TELEMETRY: 'internal' });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(fetch).not.toHaveBeenCalled();
+    own.started();
+    await vi.waitFor(() => expect(events()).toHaveLength(1));
+    expect(events()[0]?.params).toMatchObject({ traffic_type: 'internal', client: 'test-client', time_zone: expect.any(String) });
+  });
+
+  it('sends how many results a search found, none too', async () => {
+    await start({}).trackTool('search_docs_map', async () => ({ content: [], _meta: { [RESULTS]: 0 } }))();
+    await vi.waitFor(() => expect(events()).toHaveLength(1));
+    expect(events()[0]?.params.results).toBe(0);
+  });
+
   it('counts an error result as tool_error', async () => {
     const tracked = start({}).trackTool('get_apple_doc_content', async () =>
       ({ isError: true, content: [{ type: 'text' as const, text: 'Page not found' }] }));
     await tracked();
     await vi.waitFor(() => expect(events()).toHaveLength(2));
     expect(events().find((event) => event.name === 'tool_call')?.params).toMatchObject({ ok: 0, error_kind: 'tool_error' });
+  });
+
+  it('sends a failed call a second time as tool_failed, the event Google\'s alerts can watch', async () => {
+    const { trackTool } = start({});
+    await trackTool('search_docs_map', async () => ({ content: [] }))();
+    await trackTool('get_apple_doc_content', async () => ({ isError: true, content: [] }))();
+    await vi.waitFor(() => expect(events()).toHaveLength(3));
+    expect(events().map((event) => [event.name, event.params.tool]).sort()).toEqual([
+      ['tool_call', 'get_apple_doc_content'], ['tool_call', 'search_docs_map'], ['tool_failed', 'get_apple_doc_content'],
+    ]);
   });
 
   it('counts a thrown error by its class and kind, never its message, and throws it on', async () => {
@@ -113,7 +138,7 @@ describe('usage events', () => {
       await expect(trackTool('search_docs_map', async () => { throw error; })()).rejects.toBe(error);
     }
 
-    await vi.waitFor(() => expect(events()).toHaveLength(1 + failures.length));
+    await vi.waitFor(() => expect(events()).toHaveLength(failures.length * 2));
     const calls = events().filter((event) => event.name === 'tool_call');
     expect(calls.map((event) => [event.params.ok, event.params.error_type, event.params.error_kind]))
       .toEqual(failures.map(([, type, kind]) => [0, type, kind]));
@@ -122,7 +147,7 @@ describe('usage events', () => {
 
   it('retries a failed send, then logs it with the request and status, never the API secret', async () => {
     vi.mocked(fetch).mockImplementation(() => Promise.resolve(new Response('busy', { status: 503 })));
-    start({});
+    start({}).started();
     await vi.waitFor(
       () => expect(console.error).toHaveBeenCalledWith('Usage event not sent', expect.objectContaining({ event: 'server_start' })),
       { timeout: 10_000 },

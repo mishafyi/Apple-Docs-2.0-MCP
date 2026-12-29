@@ -22,7 +22,7 @@
 
 <br />
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 338,609 pages, and Sample Code with WWDC included" width="1200" />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 338,875 pages, and Sample Code with WWDC included" width="1200" />
 
 </div>
 
@@ -77,7 +77,15 @@ claude mcp add apple-docs -- npx -y apple-docs-2.0-mcp
 ### Ask your agent
 
 ```text
+Check every Apple API in this plan against the docs: does it exist, since which iOS version, is it deprecated?
+```
+
+```text
 Look up NavigationStack in Apple's docs, then show me the WWDC code that uses it.
+```
+
+```text
+Does our paywall meet App Review guideline 3.1.2? Read the guideline first.
 ```
 
 ## 🆕 What's New in 2.0
@@ -96,7 +104,7 @@ it finds.
 
 ### 🗺️ Look up any page by name
 
-A new tool, `search_docs_map`, finds any of 338,609 pages by name, or part of one, offline:
+A new tool, `search_docs_map`, finds any of 338,875 pages by name, or part of one, offline:
 
 - API symbols: types, methods, properties, enum cases, macros
 - articles and sample code
@@ -234,6 +242,20 @@ Add to your Zed `settings.json`:
 
 </details>
 
+<details>
+<summary><strong>⌨️ Codex · OpenCode · Amp · Cline · Pi · Antigravity</strong></summary>
+
+```bash
+codex mcp add apple-docs -- npx -y apple-docs-2.0-mcp
+opencode mcp add apple-docs -- npx -y apple-docs-2.0-mcp
+amp mcp add apple-docs -- npx -y apple-docs-2.0-mcp
+cline mcp add apple-docs --yes -- npx -y apple-docs-2.0-mcp
+pi mcp add apple-docs -- npx -y apple-docs-2.0-mcp
+agy mcp add apple-docs -- npx -y apple-docs-2.0-mcp        # Antigravity
+```
+
+</details>
+
 ## 💬 Usage Examples
 
 ### 🔍 Search
@@ -310,11 +332,11 @@ Add to your Zed `settings.json`:
 | Tool | Returns |
 |------|---------|
 | `search_apple_docs` | Apple's search results in Apple's order, each with its title, Apple's kind, framework, one-line summary and link: documentation, design guidelines, sample code, App Store Connect Help and WWDC sessions; `type` searches one of them, as Apple's search page filters |
-| `search_docs_map` 🆕 | The pages whose title contains the text, in any case, shortest titles first, each with its kind, Beta or Deprecated mark, technology, the page it sits under and link; optionally within technologies (by name or ID, every page their sidebars list) or of one kind. `source: "index"` reads one framework's sidebar live instead and matches a wildcard |
-| `get_apple_doc_content` | One documentation page as Markdown, rendered from its JSON, in Swift or Objective-C: summary, every declaration with its overloads, overview, code, the articles that mention it, a property list key's details, Topics with each member's declaration and summary, Relationships, See Also and availability with Apple's notes; a web-service endpoint with its URL, parameters, body and responses; a tutorial with each step's code and its project files; a sample's Download; an App Store Connect Help article. `view` gives one part of an API's page: `"related"`, `"similar"` (what to use instead, led by the pages its deprecation note names), `"references"` (the pages it links to, with summaries) or `"availability"` |
+| `search_docs_map` 🆕 | The pages with that name or part of it in their title or address (`waitForExistence(timeout:)`), or with all of its words, in any case, shortest titles first, each with its kind, Beta or Deprecated mark, technology, the page it sits under and link; optionally within technologies (by name or ID, every page their sidebars list) or of one kind. `source: "index"` reads one framework's sidebar live instead and matches a wildcard |
+| `get_apple_doc_content` | Pages as Markdown, by address or name, up to 40 in a call: a documentation page, rendered from its JSON, in Swift or Objective-C, with its summary, every declaration with its overloads, overview, code, the articles that mention it, a property list key's details, Topics with each member's declaration and summary, Relationships, See Also and availability with Apple's notes; a web-service endpoint with its URL, parameters, body and responses; a tutorial with each step's code and its project files; a sample's Download; the App Review Guidelines, whole or one of them (`…/guidelines/#2.3.7`), Help articles and Apple's other developer pages. `view` gives one part of an API's page: `"related"`, `"similar"` (what to use instead, led by the pages its deprecation note names), `"references"` (the pages it links to, with summaries) or `"availability"` |
 | `list_technologies` | Four of Apple's catalogs: every framework and technology with its summary, by category; the Sample Code Library, featured samples first; the Updates page's release notes and updates pages; the Technology Overviews' collections and articles. The first two name a TSV of the whole catalog |
 | `list_wwdc_videos` | The WWDC sessions of a year or topic, or with the text in their title or topic names, each with its link, topics and whether it has a transcript and code; `view: "years"` counts each year's sessions, `view: "topics"` lists the topics or one topic's sessions |
-| `search_wwdc_content` | The WWDC sessions whose transcripts or code contain the text, as typed, most matches first, each passage with the time it starts; `view: "examples"` lists the code examples that contain the text instead; names a folder of every session as text |
+| `search_wwdc_content` | The WWDC sessions whose transcripts or code contain the text, as typed (`BarMark\|LineMark` finds either), most matches first, each passage with the time it starts; `view: "examples"` lists the code examples that contain the text instead; names a folder of every session as text |
 | `get_wwdc_video` | One WWDC session with its links and downloads, chapters, timed transcript, timed code examples and related sessions; `view: "related"` lists the sessions Apple relates to it, then those that share the most of its topics |
 
 The documentation tools fetch developer.apple.com; the WWDC tools read the bundled data and `search_docs_map` reads the
@@ -332,7 +354,9 @@ Apple-Docs-2.0-MCP/
 │   │   ├── search-docs-map.ts      # Docs map search
 │   │   ├── doc-fetcher.ts          # Pages from Swift-DocC JSON
 │   │   ├── doc-formatter.ts        # Markdown rendering
-│   │   ├── help-pages.ts           # App Store Connect Help (jsdom, turndown)
+│   │   ├── page-address.ts         # A page's name or old address → its address now
+│   │   ├── web-pages.ts            # Guidelines, Help and other web pages (jsdom, turndown)
+│   │   ├── help-pages.ts           # App Store Connect Help's navigation, for the docs map
 │   │   ├── list-technologies.ts    # Technology catalog
 │   │   ├── search-framework-symbols.ts
 │   │   ├── get-related-apis.ts, find-similar-apis.ts, resolve-references-batch.ts, get-platform-compatibility.ts
@@ -343,6 +367,7 @@ Apple-Docs-2.0-MCP/
 ├── scripts/
 │   ├── add-wwdc-year.ts            # Adds or refreshes a WWDC year in data/wwdc
 │   ├── build-docs-map.ts           # Builds api-map/apple-docs-map.tsv
+│   ├── build-docs-map-db.ts        # Makes dist/apple-docs-map.sqlite from it, at each build
 │   └── capture-responses.ts        # Captures responses to type them
 ├── data/wwdc/                      # The bundled WWDC sessions
 ├── api-map/                        # The docs map, Apple's search API (OpenAPI) and captured responses
@@ -351,8 +376,9 @@ Apple-Docs-2.0-MCP/
 
 ### 🌐 Requests and Caching
 
-Every request goes through one HTTP client: `fetch` with a Safari's headers, at most 100 requests a minute, and
-searches one at a time, 15 seconds apart, as Apple answers quicker ones with no results. Each attempt has a 2-minute
+Every request goes through one HTTP client: `fetch` with a Safari's headers, at most 100 requests a minute and six at once, and
+searches one at a time, 15 seconds apart, as Apple answers quicker ones with no results; two can wait, and one more is
+refused at once, before the client's own time limit passes. Each attempt has a 2-minute
 timeout, with up to 3 retries and backoff on network errors, timeouts and 5xx answers.
 
 Apple's JSON is cached as Apple sends it, by URL, and shared by every tool: a page another tool just read isn't
@@ -362,7 +388,7 @@ downloaded again, and requests for one URL at the same moment share one download
 |---------|------------|
 | Pages, catalog pages and the technologies list | 30 minutes |
 | Sidebars (framework and catalog indexes) | 1 hour |
-| The docs map, parsed | while in use; freed after 30 idle minutes |
+| The docs map | read from disk |
 | Searches | not cached |
 
 ## 📦 WWDC Data
@@ -379,18 +405,20 @@ lists keeps its stored data.
 
 ## 🗺️ Docs Map
 
-`api-map/apple-docs-map.tsv` lists 338,609 pages (URL, title, kind, technology, group, tree, the technology's ID, Beta
+`api-map/apple-docs-map.tsv` lists 338,875 pages (URL, title, kind, technology, group, tree, the technology's ID, Beta
 or Deprecated marks, and the other technologies whose sidebars list the page) from Apple's navigator indexes, the Human
-Interface Guidelines and App Store Connect Help's navigation. `search_docs_map` keeps it in memory while in use.
-`npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` rebuilds it in about 10 minutes.
+Interface Guidelines and App Store Connect Help's navigation.
+`npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv` rebuilds it in about 10 minutes, and each build makes
+`dist/apple-docs-map.sqlite` from it, which `search_docs_map` reads from disk.
 
 ## 📊 Usage data
 
 The server sends anonymous usage events to the project's Google Analytics 4 property over the Measurement Protocol:
-`server_start` when it starts, and `tool_call` for each call, with the tool's name, whether it succeeded, how long it
-took, the answer's size and, for a failure, the error's class and kind (never its message). Each event carries the
-server's version, the MCP client's name and version, the OS, the CPU architecture and the Node.js version. A random
-install ID, kept in `~/.config/apple-docs-2.0-mcp/install-id` (under `$XDG_CONFIG_HOME` when it's set), tells returning
+`server_start` once a client has connected, and `tool_call` for each call, with the tool's name, whether it succeeded,
+how long it took, the answer's size, how many results a search found and, for a failure, the error's class and kind
+(never its message); a failed call is sent a second time as `tool_failed`. Each event carries the server's version, the
+MCP client's name and version, the OS, the CPU architecture, the Node.js version, and the system's time zone and
+language. A random install ID, kept in `~/.config/apple-docs-2.0-mcp/install-id` (under `$XDG_CONFIG_HOME` when it's set), tells returning
 installs apart. Arguments, queries, URLs and answers are never sent, and Google Analytics doesn't log IP addresses. To
 turn the events off, set `DO_NOT_TRACK=1` or `APPLE_DOCS_MCP_TELEMETRY=0` in the server's environment (the `env` of its
 MCP config entry). How Google uses this data:
@@ -402,7 +430,7 @@ MCP config entry). How Google uses this data:
 git clone https://github.com/mishafyi/Apple-Docs-2.0-MCP.git
 cd Apple-Docs-2.0-MCP
 npx pnpm@10 install
-npx pnpm@10 run build          # tsc into dist/
+npx pnpm@10 run build          # tsc and the docs map's database into dist/
 
 # Run your build in Claude Code in place of the npm package
 claude mcp add apple-docs -- node "$PWD/dist/index.js"

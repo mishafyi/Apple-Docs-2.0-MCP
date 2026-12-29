@@ -53,7 +53,7 @@ export async function handleSearchWWDCContent(
   limit: number = 20,
 ): Promise<string> {
   const metadata = await loadGlobalMetadata();
-  const queryLower = query.toLowerCase();
+  const matchesQuery = matcherOf(query);
   const results: Array<{
     video: WWDCVideo & { year: string };
     matches: Array<{ type: 'transcript' | 'code'; context: string; timestamp?: string }>;
@@ -66,8 +66,8 @@ export async function handleSearchWWDCContent(
     const yearIndex = await loadYearIndex(y);
 
     const potentialVideos = yearIndex.videos.filter(v => {
-      const titleMatch = v.title?.toLowerCase().includes(queryLower) || false;
-      const topicMatch = v.topics?.some(t => t.toLowerCase().includes(queryLower)) || false;
+      const titleMatch = matchesQuery(v.title ?? '');
+      const topicMatch = v.topics?.some(matchesQuery) ?? false;
       return titleMatch || topicMatch ||
              (searchIn === 'code' || searchIn === 'both') && v.hasCode ||
              (searchIn === 'transcript' || searchIn === 'both') && v.hasTranscript;
@@ -83,7 +83,7 @@ export async function handleSearchWWDCContent(
       const matches: Array<{ type: 'transcript' | 'code'; context: string; timestamp?: string }> = [];
 
       if ((searchIn === 'transcript' || searchIn === 'both') && video.transcript) {
-        const transcriptMatches = searchInTranscript(video.transcript, queryLower);
+        const transcriptMatches = searchInTranscript(video.transcript, matchesQuery);
         matches.push(...transcriptMatches.map(m => ({
           type: 'transcript' as const,
           context: m.context,
@@ -92,7 +92,7 @@ export async function handleSearchWWDCContent(
       }
 
       if ((searchIn === 'code' || searchIn === 'both') && video.codeExamples) {
-        const codeMatches = searchInCode(video.codeExamples, queryLower);
+        const codeMatches = searchInCode(video.codeExamples, matchesQuery);
         matches.push(...codeMatches.map(m => ({
           type: 'code' as const,
           context: m.context,
@@ -186,7 +186,7 @@ export async function handleGetWWDCCodeExamples(
       }
 
       for (const example of video.codeExamples) {
-        if (framework && !example.code.toLowerCase().includes(framework.toLowerCase())) {
+        if (framework && !matcherOf(framework)(example.code)) {
           continue;
         }
 
@@ -207,24 +207,31 @@ export async function handleGetWWDCCodeExamples(
   return `${formatCodeExamples(codeExamples.slice(0, limit), codeExamples.length, framework, topic, year)}\n\n${texts}`;
 }
 
+/** Whether a text holds one of the query's alternatives, in any case: "BarMark|LineMark" is either, "a || b" is code */
+type Matcher = (text: string) => boolean;
+function matcherOf(query: string): Matcher {
+  const alternatives = query.toLowerCase().split(/(?<!\|)\|(?!\|)/).filter((alternative) => alternative.trim());
+  return (text) => alternatives.some((alternative) => text.toLowerCase().includes(alternative));
+}
+
 /**
  * The paragraphs that hold the query, each with its time: where Apple's player starts it
  */
-function searchInTranscript(transcript: TranscriptData, query: string): Array<{ context: string; timestamp?: string }> {
+function searchInTranscript(transcript: TranscriptData, matches: Matcher): Array<{ context: string; timestamp?: string }> {
   return transcript.segments
-    .filter((segment) => segment.text.toLowerCase().includes(query))
+    .filter((segment) => matches(segment.text))
     .map((segment) => ({ context: segment.text, timestamp: segment.timestamp || undefined }));
 }
 
 function searchInCode(
   codeExamples: Array<{ code: string; language: string; timestamp?: string; title?: string }>,
-  query: string,
+  matchesQuery: Matcher,
 ): Array<{ context: string; timestamp?: string }> {
   const matches: Array<{ context: string; timestamp?: string }> = [];
 
   for (const example of codeExamples) {
     const lines = example.code.split('\n');
-    const at = lines.findIndex(line => line.toLowerCase().includes(query));
+    const at = lines.findIndex(matchesQuery);
     if (at >= 0) {
       // The matching line with 2 lines before it and 6 after: enough to see the call and what it takes
       const snippet = lines.slice(Math.max(0, at - 2), at + 7).join('\n');

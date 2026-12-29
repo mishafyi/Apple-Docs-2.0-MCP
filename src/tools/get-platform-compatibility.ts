@@ -1,3 +1,4 @@
+import { formatDeclarations } from './doc-fetcher.js';
 import { formatDocumentHeader, formatPlatformAvailability } from './doc-formatter.js';
 import type { RenderNode } from '../types/docc.js';
 import { jsonApiUrlOf } from '../utils/url-converter.js';
@@ -9,5 +10,5 @@ import { cachedJson, pageCache } from '../utils/cache.js';
  */
 export async function handleGetPlatformCompatibility(apiUrl: string): Promise<string> {
   const page = await cachedJson<RenderNode>(pageCache, jsonApiUrlOf(apiUrl));
-  return `${formatDocumentHeader(page)}${formatPlatformAvailability(page) || 'Apple lists no platforms for this page.\n'}`;
+  return `${formatDocumentHeader(page)}${formatDeclarations(page)}${formatPlatformAvailability(page) || 'Apple lists no platforms for this page.\n'}`;
 }

@@ -13,6 +13,7 @@ export const API_LIMITS = {
   MAX_FRAMEWORK_SYMBOLS_LIMIT: 200,
   MAX_TECHNOLOGIES_LIMIT: 500,
   MAX_REFERENCES_LIMIT: 50,
+  MAX_PAGES: 40,
 } as const;
 
 // Search Depth Configuration: the similar view's depths, and the most results each shows
@@ -25,8 +26,6 @@ export const SEARCH_DEPTH_LIMITS = {
 export const CACHE_TTL = {
   PAGES: 30 * 60 * 1000, // 30 minutes
   INDEXES: 60 * 60 * 1000, // 1 hour
-  // The parsed docs map, freed when idle this long: each session's server holds its own
-  DOCS_MAP_IDLE: 30 * 60 * 1000,
 } as const;
 
 // Cache Size Configuration: entries are parsed JSON, a big page about 1 MB, SwiftUI's index several
@@ -44,8 +43,10 @@ export const REQUEST_CONFIG = {
 
 export const RATE_LIMIT = {
   MAX_REQUESTS_PER_MINUTE: 100,
+  MAX_CONCURRENT_REQUESTS: 6, // as many as a browser opens to one host
   WINDOW_MS: 60000,
   SEARCH_SPACING_MS: 15000, // Apple's search API answers quicker searches with no results (2026-10-06)
+  MAX_WAITING_SEARCHES: 2,
 } as const;
 
 export const PROCESSING_LIMITS = {
@@ -61,6 +62,7 @@ export const APPLE_PATHS = {
   TUTORIALS: '/tutorials/',
   HELP: '/help/app-store-connect/',
   SESSIONS: '/videos/play/',
+  FORUMS: '/forums/',
 } as const;
 
 const SITE = 'https://developer.apple.com';

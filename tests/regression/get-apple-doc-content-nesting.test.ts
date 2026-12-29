@@ -13,7 +13,8 @@ vi.mock('../../src/tools/doc-fetcher.js', () => ({
   fetchAppleDocJson: mockFetchAppleDocJson
 }));
 
-vi.mock('../../src/utils/http-client.js', () => ({
+vi.mock('../../src/utils/http-client.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../src/utils/http-client.js')>(),
   httpClient: {
     getText: vi.fn().mockResolvedValue('<html><body><ul class="search-results"></ul></body></html>'),
     getJson: vi.fn().mockResolvedValue({}),
@@ -64,29 +65,6 @@ describe('getAppleDocContent Nested Response Regression Tests', () => {
         'https://developer.apple.com/documentation/uikit/uiviewcontroller',
         'swift',
       );
-    });
-
-    it('should handle error responses without double-wrapping', async () => {
-      mockFetchAppleDocJson.mockResolvedValue({
-        content: [{
-          type: 'text',
-          text: 'Error: Failed to get Apple doc content: Network error\n\nPlease try accessing the documentation directly at: https://developer.apple.com/documentation/invalid'
-        }],
-        isError: true
-      });
-
-      const response = await read('https://developer.apple.com/documentation/invalid');
-
-      expect(response).toHaveProperty('content');
-      expect(response).toHaveProperty('isError', true);
-      expect(Array.isArray(response.content)).toBe(true);
-
-      const contentItem = response.content[0];
-      expect(contentItem.type).toBe('text');
-      expect(typeof contentItem.text).toBe('string');
-      expect(contentItem.text).toContain('Error: Failed to get Apple doc content');
-
-      expect(contentItem.text).not.toHaveProperty('content');
     });
   });
 

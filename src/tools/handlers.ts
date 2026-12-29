@@ -13,6 +13,7 @@ import { listTechnologiesSchema } from '../schemas/technologies.schema.js';
 import { listWWDCVideosSchema, searchWWDCContentSchema, getWWDCVideoSchema } from '../schemas/wwdc.schemas.js';
 import { API_LIMITS, APPLE_URLS, RATE_LIMIT, WWDC_CONFIG } from '../utils/constants.js';
 import { fetchAppleDocJson } from './doc-fetcher.js';
+import { currentAddress } from './page-address.js';
 import { handleFindSimilarApis } from './find-similar-apis.js';
 import { handleGetDocumentationUpdates } from './get-documentation-updates.js';
 import { handleGetPlatformCompatibility } from './get-platform-compatibility.js';
@@ -33,7 +34,7 @@ import {
   handleListWWDCYears,
   handleSearchWWDCContent,
 } from './wwdc/wwdc-handlers.js';
-import { handleSearchDocsMap } from './search-docs-map.js';
+import { docsMap, handleSearchDocsMap } from './search-docs-map.js';
 
 /** A tool's answer: its Markdown as the one text item. A failure is thrown, and the SDK answers it with `isError`. */
 const text = (result: string): CallToolResult => ({ content: [{ type: 'text', text: result }] });
@@ -55,26 +56,45 @@ export function registerTools(server: McpServer, trackTool: TrackTool): void {
 
   server.registerTool('get_apple_doc_content', {
     title: 'Get Apple Doc Content',
-    description: "Read one page of Apple's developer documentation by its URL: an API, article, sample project, tutorial, Human Interface Guidelines page, App Store Connect Help article or web-service endpoint (App Store Connect API, App Store Server API and the like). Returns the whole page as Markdown: summary, declarations, overview with its code, each member with its declaration and summary, relationships, the versions it's available in on each platform with Apple's notes, and See Also; for a sample, its Download link; for a tutorial, its steps with their code; for an endpoint, its URL, parameters and responses. Use it on a search result's link or a URL you already have; language \"occ\" reads an API's Objective-C version. A view answers one question about an API in less: \"related\" (what it inherits, conforms to and lists, with summaries), \"similar\" (what to use instead, led by the pages its deprecation note names), \"references\" (the pages it links to, with their summaries) or \"availability\" (the versions that introduced and deprecated it on each platform).",
+    description: "Read pages of Apple's developer documentation and website, by address or by name: an API, article, sample project, tutorial, Human Interface Guidelines page, App Review guideline, Help article or web-service endpoint (App Store Connect API, App Store Server API and the like). Returns each page whole, as Markdown: summary, declarations, overview with its code, each member with its declaration and summary, relationships, the versions it's available in on each platform with Apple's notes, and See Also; for a sample, its Download link; for a tutorial, its steps with their code; for an endpoint, its URL, parameters and responses. Use it on a search result's link or an API's name, or on a list of them to check a plan or a diff in one call; language \"occ\" reads an API's Objective-C version. A view answers one question about an API in less: \"related\" (what it inherits, conforms to and lists, with summaries), \"similar\" (what to use instead, led by the pages its deprecation note names), \"references\" (the pages it links to, with their summaries) or \"availability\" (the versions that introduced and deprecated it on each platform).",
     inputSchema: getAppleDocContentSchema,
     annotations: { readOnlyHint: true },
+    // Claude Code keeps an answer in the chat up to this many characters, 50,000 unless a tool says more: the longest guidelines pass that
+    _meta: { 'anthropic/maxResultSizeChars': 100_000 },
   }, trackTool('get_apple_doc_content', async ({ url, language, view, searchDepth, maxReferences, filterByType }) => {
     if (view !== 'page' && language !== 'swift') {
       throw new ViewLanguageError(`view "${view}" reads the Swift page; leave language out, or read the page with view "page"`);
     }
     // Each view runs the tool it replaced, with that tool's defaults for what it took and no past call set
-    switch (view) {
-      case 'related':
-        return text(await handleGetRelatedApis(url));
-      case 'similar':
-        return text(await handleFindSimilarApis(url, searchDepth));
-      case 'references':
-        return text(await handleResolveReferencesBatch(url, maxReferences, filterByType));
-      case 'availability':
-        return text(await handleGetPlatformCompatibility(url));
-      case 'page':
-        return fetchAppleDocJson(url, language);
+    const viewOf = async (address: string): Promise<string> => {
+      switch (view) {
+        case 'related':
+          return handleGetRelatedApis(address);
+        case 'similar':
+          return handleFindSimilarApis(address, searchDepth);
+        case 'references':
+          return handleResolveReferencesBatch(address, maxReferences, filterByType);
+        case 'availability':
+          return handleGetPlatformCompatibility(address);
+        case 'page':
+          return (await fetchAppleDocJson(address, language)).content.map((item) => item.type === 'text' ? item.text : '').join('');
+      }
+    };
+    const read = async (page: string): Promise<string> => {
+      const address = await currentAddress(page);
+      return `${address === page ? '' : `${address}\n\n`}${await viewOf(address)}`;
+    };
+    const pages = [url].flat();
+    const [first = ''] = pages;
+    if (pages.length === 1) {
+      return text(await read(first));
     }
+    const answers = await Promise.allSettled(pages.map(read));
+    return {
+      ...text(answers.map((answer, index) => answer.status === 'fulfilled' ? answer.value
+        : `# ${pages[index]}\n\nNot read: ${answer.reason instanceof Error ? answer.reason.message : String(answer.reason)}`).join('\n\n---\n\n')),
+      isError: answers.every((answer) => answer.status === 'rejected'),
+    };
   }));
 
   server.registerTool('list_technologies', {
@@ -101,12 +121,12 @@ export function registerTools(server: McpServer, trackTool: TrackTool): void {
 
   server.registerTool('search_docs_map', {
     title: 'Search Docs Map',
-    description: "Find any page of Apple's documentation by its title, at once: API symbols (types, methods, properties, enum cases, macros), articles, samples, web-service endpoints, Info.plist and entitlement keys, Human Interface Guidelines and App Store Connect Help pages. Use it when you know a name or part of one, from code, an error or another page. Returns each match's title, kind, Beta or Deprecated mark, technology, the page it sits under (which tells same-named members apart) and link, shortest titles first; read one with get_apple_doc_content. It matches titles only, so to search by what something does, use search_apple_docs. Pages Apple added after the map's date, given in each answer, are missing: source \"index\" reads one framework's sidebar live and matches a wildcard (\"*View\" structs in SwiftUI, \"*Delegate\" protocols in UIKit), to see a family of APIs or what's newer than the map, without summaries.",
+    description: "Find any page of Apple's documentation by its name, at once: API symbols (types, methods, properties, enum cases, macros), articles, samples, web-service endpoints, Info.plist and entitlement keys, Human Interface Guidelines and App Store Connect Help pages. Use it when you know a name or part of one, from code, an error or another page. Returns each match's title, kind, Beta or Deprecated mark, technology, the page it sits under (which tells same-named members apart) and link, shortest titles first; read one with get_apple_doc_content. It matches titles and addresses, so to search by what something does, use search_apple_docs. Pages Apple added after the map's date, given in each answer, are missing: source \"index\" reads one framework's sidebar live and matches a wildcard (\"*View\" structs in SwiftUI, \"*Delegate\" protocols in UIKit), to see a family of APIs or what's newer than the map, without summaries.",
     inputSchema: searchDocsMapSchema,
     annotations: { readOnlyHint: true },
   }, trackTool('search_docs_map', async ({ source, query, technology, kind, limit }) => {
     if (source === 'map') {
-      return text(await handleSearchDocsMap(query, technology, kind, limit ?? API_LIMITS.DEFAULT_DOCS_MAP_LIMIT));
+      return handleSearchDocsMap(docsMap(), query, technology ?? [], kind, limit ?? API_LIMITS.DEFAULT_DOCS_MAP_LIMIT);
     }
     const [framework, ...others] = technology ?? [];
     if (!framework || others.length > 0) {

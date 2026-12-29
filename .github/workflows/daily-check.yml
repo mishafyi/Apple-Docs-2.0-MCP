@@ -1,0 +1,37 @@
+name: Daily check of Apple's side
+
+# Calls the published package as its users do, through the MCP inspector, so a change on Apple's site shows within a day.
+# A failed scheduled run emails the workflow's creator.
+on:
+  schedule:
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash # with pipefail, so a failed call isn't hidden by the grep after it
+
+jobs:
+  published-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: '1'
+      CALL: npx -y @modelcontextprotocol/inspector --cli npx -y apple-docs-2.0-mcp --method tools/call --tool-name
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Search
+        run: $CALL search_apple_docs --tool-args-json '{"query":"NavigationStack"}' | grep documentation/swiftui/navigationstack
+      - name: Read an API's page
+        if: always()
+        run: $CALL get_apple_doc_content --tool-args-json '{"url":"https://developer.apple.com/documentation/swiftui/navigationstack"}' | grep 'struct NavigationStack'
+      - name: Read one review guideline
+        if: always()
+        run: $CALL get_apple_doc_content --tool-args-json '{"url":"https://developer.apple.com/app-store/review/guidelines/#3.1.2"}' | grep Subscriptions
+      - name: List a framework's pages
+        if: always()
+        run: $CALL search_docs_map --tool-args-json '{"source":"index","technology":["swiftui"],"query":"NavigationStack*"}' | grep documentation/swiftui/navigationstack

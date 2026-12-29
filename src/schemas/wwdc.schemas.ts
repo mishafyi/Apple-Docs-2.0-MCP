@@ -15,7 +15,7 @@ export const listWWDCVideosSchema = z.object({
 
 export const searchWWDCContentSchema = z.object({
   view: z.enum(['sessions', 'examples']).default('sessions').describe(`"sessions": the matching sessions, most matches first, each with its count of matches and up to ${WWDC_CONFIG.MAX_CONTEXT_MATCHES} passages or code excerpts, each with its time. "examples": the code examples that contain query, each with its session, year and the time it appears, newest year first.`),
-  query: z.string().min(1).describe('sessions: text a transcript paragraph or a line of code must contain, as typed, in any case ("@Observable", "Vision Pro"; "async await" finds the two words side by side). examples: text the code must contain, in any case: a type, attribute, method or framework name ("LanguageModelSession", "@Generable"); session code rarely shows its imports, so a framework\'s name finds fewer.'),
+  query: z.string().min(1).describe('sessions: text a transcript paragraph or a line of code must contain, as typed, in any case ("@Observable", "Vision Pro"; "async await" finds the two words side by side; "BarMark|LineMark", either). examples: text the code must contain, in any case: a type, attribute, method or framework name ("LanguageModelSession", "@Generable"); session code rarely shows its imports, so a framework\'s name finds fewer.'),
   searchIn: z.enum(['transcript', 'code', 'both']).default('both').describe('sessions: search the transcripts, the code, or both.'),
   year: z.string().optional().describe('Keeps one WWDC year ("2025"); left out, every year.'),
   topic: z.string().optional().describe(`examples: ${TOPIC}.`),

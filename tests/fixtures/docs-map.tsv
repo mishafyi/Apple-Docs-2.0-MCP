@@ -1,0 +1,8 @@
+url	title	kind	technology	group	tree	technology_id	marks	listed_in
+https://developer.apple.com/documentation/xcuiautomation/xcuielement/waitforexistence(timeout:)	func waitForExistence(timeout: TimeInterval) -> Bool	method	XCUIAutomation		XCUIAutomation › XCUIElement	xcuiautomation		
+https://developer.apple.com/documentation/swiftui/imagerenderer	ImageRenderer	class	SwiftUI		SwiftUI › Images	swiftui		
+https://developer.apple.com/documentation/swiftui/presentationadaptation/fullscreencover	static var fullScreenCover: PresentationAdaptation	property	SwiftUI		SwiftUI › PresentationAdaptation	swiftui		
+https://developer.apple.com/documentation/swiftui/view/fullscreencover(item:ondismiss:content:)	func fullScreenCover(item:onDismiss:content:)	method	SwiftUI		SwiftUI › View	swiftui		
+https://developer.apple.com/documentation/storekit/requestreviewaction	RequestReviewAction	struct	StoreKit		StoreKit › AppStore	storekit		swiftui, uikit
+https://developer.apple.com/documentation/webkit/webpage/load(_:)-32ngj	func load(URLRequest) -> some AsyncSequence	method	WebKit		WebKit › WebPage	webkit		
+https://developer.apple.com/design/human-interface-guidelines/tab-bars	Tab bars	article	Human Interface Guidelines		Components › Navigation	human-interface-guidelines		

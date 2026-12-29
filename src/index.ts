@@ -16,25 +16,26 @@ const PACKAGE = z.object({ name: z.string(), version: z.string() })
  * The server's instructions, which Claude Code adds to its system prompt cut at 2,048 characters: how to search with
  * these tools, from tests on real needs (README.md, "Finding things")
  */
-const SEARCH_GUIDE = `Apple's API docs, Human Interface Guidelines (HIG), App Store Connect Help, sample code and WWDC sessions with their code. Search here before writing or fixing code that calls an Apple framework or Swift. A name, or part of one: search_docs_map first.
+const SEARCH_GUIDE = `Use these tools whenever code calls an Apple framework or Swift, a design follows Apple's guidelines, or an app goes to App Store review: before you write, fix or check it. They read Apple's current API docs, Human Interface Guidelines (HIG), App Review Guidelines, Help, sample code and WWDC sessions.
 
-1. Code examples: search_wwdc_content, view "examples", with the type or attribute the code contains as \`query\` (\`LanguageModelSession\`, \`@Generable\`); a framework name finds about half as many. Then read the best session with get_wwdc_video (includeTranscript: false).
-2. Sample projects: search_apple_docs with type "sample", then get_apple_doc_content on the best one for its code and Download link.
-3. Replacing hand-rolled code: search_apple_docs (type "documentation") for what it does, with the UI framework's name ("SwiftUI haptic feedback"; without it, older UIKit and Foundation APIs lead), then confirm the family with search_docs_map's source "index" and a wildcard (\`*feedback*\`).
-4. Bugs: search the failing API's name with what it should do ("NLTagger requestAssets", "SwiftData CloudKit sync requirements") and read the first member or article: its Important notes and tables hold the rules. For a deprecated call, get_apple_doc_content's view "similar" leads with Apple's replacement.
-5. Design: search with type "design" and the HIG's own noun ("progress indicators"), then read the first result titled with it by its URL, never a guessed one.
+1. An API you can name: get_apple_doc_content with its name ("ImageRenderer"). A plan or a diff: one call with the list of its APIs and view "availability" gives each one's declaration, versions and deprecation. Part of a name: search_docs_map.
+2. A need you can describe, before hand-rolling it: search_apple_docs, type "documentation", with the UI framework's name ("SwiftUI haptic feedback"; without it, older UIKit and Foundation APIs lead). Confirm the family with search_docs_map, source "index" (\`*feedback*\`).
+3. Code: search_wwdc_content, view "examples", with a type the code contains (\`@Generable\`, or \`BarMark|LineMark\` for either), then get_wwdc_video (includeTranscript: false). Projects: search_apple_docs, type "sample".
+4. Bugs: search the API's name with what it should do ("SwiftData CloudKit sync requirements"), then read the first member or article: its Important notes hold the rules. Deprecated: view "similar" leads with the replacement.
+5. Design: type "design" with the HIG's own noun ("progress indicators"). One review guideline: "/app-store/review/guidelines/#2.3.7".
 
-Searched wrong, or not there:
-- Wrong: 0 results (describe the behavior in Apple's words), a 404 (take URLs and framework IDs such as "foundationmodels" from results), or one fuzzy hit for a guessed name (follow it: "ProgressRing" leads to ProgressView).
-- Not there: the word matches only another framework's term ("confetti" is an AVFoundation camera reaction), a wildcard symbol search in the framework finds nothing, and Xcode's DocumentationSearch returns only generic matches; look outside Apple's frameworks.
+Not found:
+- 0 results: describe the behavior in Apple's words. One fuzzy hit for a guessed name: follow it ("ProgressRing" leads to ProgressView).
+- Not in Apple's frameworks: the word matches only another framework's term ("confetti" is an AVFoundation camera reaction), the index wildcard finds nothing, and Xcode's DocumentationSearch returns only generic matches.
 - An existing API comes first under its exact name. Result counts mean nothing: searches fill up to 50 slots.`;
 
 const server = new McpServer(PACKAGE, { instructions: SEARCH_GUIDE });
-const { trackTool } = startTelemetry({
+const { trackTool, started } = startTelemetry({
   version: PACKAGE.version,
   client: () => server.server.getClientVersion(),
   env: process.env,
   configDir: path.join(process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config'), PACKAGE.name),
 });
 registerTools(server, trackTool);
+server.server.oninitialized = started;
 await server.connect(new StdioServerTransport());

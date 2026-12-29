@@ -3,7 +3,8 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { fetchAppleDocJson } from '../../src/tools/doc-fetcher.js';
 import { mockData } from '../helpers/test-helpers.js';
 
-vi.mock('../../src/utils/http-client.js', () => ({
+vi.mock('../../src/utils/http-client.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../src/utils/http-client.js')>(),
   httpClient: {
     getJson: vi.fn(),
   },

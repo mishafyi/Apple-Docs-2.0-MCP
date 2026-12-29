@@ -4,7 +4,7 @@ import jsonpatch from 'fast-json-patch';
 import type { Operation } from 'fast-json-patch';
 
 import { cachedJson, pageCache } from '../utils/cache.js';
-import { isValidAppleDeveloperUrl, jsonApiUrlOf } from '../utils/url-converter.js';
+import { convertToJsonApiUrl, isValidAppleDeveloperUrl, jsonApiUrlOf } from '../utils/url-converter.js';
 import type {
   Attribute, CodeExample, Declaration, DeclarationToken, DetailsSection, RelationshipsGroupSection, DocumentationPrimaryRenderSection,
   RenderBlockContent, RenderNode, RenderSection, TasksGroupSection, TypedProperty,
@@ -22,7 +22,6 @@ import {
   referenceUrl,
   isSpecificAPIDocument,
 } from './doc-formatter.js';
-import { fetchHelpPage } from './help-pages.js';
 
 
 
@@ -525,11 +524,19 @@ function formatAPICollectionContent(jsonData: RenderNode): string {
   return content + formatTopicsSection(jsonData);
 }
 
+/** An API's declarations, as its page shows them */
+export const formatDeclarations = (page: RenderNode): string => (page.primaryContentSections ?? [])
+  .filter((section) => section.kind === 'declarations')
+  .map((section) => formatPrimarySection(section, page.references, page.identifier.interfaceLanguage)).join('');
+
 /** A page's language: Swift, or Objective-C, which Apple ships as JSON Patch overrides on the Swift page */
 export type PageLanguage = 'swift' | 'occ';
 
 /** A URL that isn't on developer.apple.com */
 class NotAppleDeveloperUrlError extends Error {}
+
+/** A page this tool doesn't read: another one does, or Apple keeps programs out */
+class UnreadablePageError extends Error {}
 
 /** A page asked for in Objective-C that Apple documents in Swift alone */
 class NoObjectiveCVersionError extends Error {}
@@ -541,8 +548,15 @@ export async function fetchAppleDocJson(url: string, language: PageLanguage): Pr
   if (!isValidAppleDeveloperUrl(url)) {
     throw new NotAppleDeveloperUrlError(`${url} is not on developer.apple.com`);
   }
-  if (new URL(url).pathname.startsWith(APPLE_PATHS.HELP)) {
-    return { content: [{ type: 'text', text: await fetchHelpPage(url) }] };
+  const { pathname } = new URL(url);
+  if (pathname.startsWith(APPLE_PATHS.SESSIONS) || pathname.startsWith(APPLE_PATHS.FORUMS)) {
+    throw new UnreadablePageError(pathname.startsWith(APPLE_PATHS.SESSIONS) ? 'Read a WWDC session with get_wwdc_video.'
+      : 'Apple shows its forums only to people: open the thread in a browser.');
+  }
+  if (convertToJsonApiUrl(url) === null) {
+    // Loaded at the first web page: jsdom takes 50 MB
+    const { fetchWebPage } = await import('./web-pages.js');
+    return { content: [{ type: 'text', text: await fetchWebPage(url) }] };
   }
   const page = await cachedJson<RenderNode>(pageCache, url.includes('.json') ? url : jsonApiUrlOf(url));
   return formatJsonDocumentation(inLanguage(page, language, url), url);

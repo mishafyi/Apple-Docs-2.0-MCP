@@ -25,8 +25,9 @@ function browserHeaders(own: HeadersInit | undefined): Headers {
   return headers;
 }
 
-/** At most `MAX_REQUESTS_PER_MINUTE` requests a minute; past that, requests wait their turn */
+/** At most `MAX_REQUESTS_PER_MINUTE` requests a minute, `MAX_CONCURRENT_REQUESTS` at once; past that, requests wait their turn */
 const limiter = new Bottleneck({
+  maxConcurrent: RATE_LIMIT.MAX_CONCURRENT_REQUESTS,
   reservoir: RATE_LIMIT.MAX_REQUESTS_PER_MINUTE,
   reservoirRefreshAmount: RATE_LIMIT.MAX_REQUESTS_PER_MINUTE,
   reservoirRefreshInterval: RATE_LIMIT.WINDOW_MS,
@@ -84,6 +85,10 @@ async function request<T>(
       retries: options?.retries ?? REQUEST_CONFIG.MAX_RETRIES,
       minTimeout: REQUEST_CONFIG.RETRY_DELAY,
       onFailedAttempt: ({ error, attemptNumber, retriesLeft }) => {
+        // The limiter's queue is full: thrown here, it ends the retries, which would only add to it
+        if (error instanceof Bottleneck.BottleneckError) {
+          throw error;
+        }
         if (retriesLeft > 0) {
           console.error('Request failed, retrying', { method, url, attempt: attemptNumber, retriesLeft, error: error.message });
         }
@@ -102,6 +107,10 @@ export const httpClient = {
   /** The response, its body left for the caller to read */
   get: (url: string, options?: RequestOptions): Promise<Response> =>
     request(url, {}, async response => response, options),
+
+  /** Where `url` leads once its redirects are followed */
+  finalUrl: (url: string): Promise<string> =>
+    request(url, { method: 'HEAD' }, async response => response.url, undefined),
 
   /** The text is read inside the retries, which a network error ends; it's parsed after them, once */
   getJson: async <T>(url: string, options?: RequestOptions): Promise<T> => {

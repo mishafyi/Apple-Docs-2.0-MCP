@@ -50,8 +50,8 @@ class NotADocumentationPageError extends Error {}
 export function jsonApiUrlOf(url: string): string {
   const jsonApiUrl = convertToJsonApiUrl(url);
   if (!jsonApiUrl) {
-    throw new NotADocumentationPageError(`${url} is not a documentation page: these read ${APPLE_PATHS.DOCUMENTATION}, ` +
-      `${APPLE_PATHS.DESIGN} and ${APPLE_PATHS.TUTORIALS} pages (get_apple_doc_content also ${APPLE_PATHS.HELP})`);
+    throw new NotADocumentationPageError(`${url} is not a documentation page (${APPLE_PATHS.DOCUMENTATION}, ` +
+      `${APPLE_PATHS.DESIGN} or ${APPLE_PATHS.TUTORIALS}); get_apple_doc_content's view "page" reads Apple's other pages`);
   }
   return jsonApiUrl;
 }

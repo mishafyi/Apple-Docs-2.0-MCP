@@ -1,7 +1,8 @@
 /**
  * Anonymous usage events, sent to the project's Google Analytics 4 property over the Measurement Protocol (README,
- * "Usage data"): server_start at launch and tool_call for each call, never a call's arguments, its result or an error's
- * text. DO_NOT_TRACK=1 or APPLE_DOCS_MCP_TELEMETRY=0 turns them off.
+ * "Usage data"): server_start once a client has connected, tool_call for each call and tool_failed for a failed one, never
+ * a call's arguments, its result or an error's text. DO_NOT_TRACK=1 or APPLE_DOCS_MCP_TELEMETRY=0 turns them off; APPLE_DOCS_MCP_TELEMETRY=internal
+ * marks them as the maintainer's own, which the property's internal-traffic filter leaves out.
  */
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -100,10 +101,21 @@ function errorKind(error: unknown): string {
   return error instanceof Error && error.name === 'ZodError' ? 'invalid_input' : 'other';
 }
 
-export function startTelemetry(options: TelemetryOptions): { trackTool: TrackTool } {
-  if (options.env.DO_NOT_TRACK === '1' || options.env.APPLE_DOCS_MCP_TELEMETRY === '0') {
-    return { trackTool: (_tool, handler) => handler };
+/** What a search tool's result carries for its usage event: how many results it found, which its text only says in words */
+export const RESULTS = 'io.github.mishafyi/results';
+
+interface Telemetry {
+  readonly trackTool: TrackTool;
+  /** Counts the start: called once the client has given its name */
+  readonly started: () => void;
+}
+
+export function startTelemetry(options: TelemetryOptions): Telemetry {
+  const mode = options.env.APPLE_DOCS_MCP_TELEMETRY;
+  if (options.env.DO_NOT_TRACK === '1' || mode === '0') {
+    return { trackTool: (_tool, handler) => handler, started: () => undefined };
   }
+  const { timeZone, locale } = Intl.DateTimeFormat().resolvedOptions();
   const file = path.join(options.configDir, 'install-id');
   const install = installId(file).catch((error: unknown) => {
     console.error('Usage events are off: no install ID', { file, error });
@@ -121,35 +133,38 @@ export function startTelemetry(options: TelemetryOptions): { trackTool: TrackToo
       if (found === undefined) {
         return;
       }
+      const event = {
+        session_id: sessionId,
+        engagement_time_msec: engagement,
+        version: options.version,
+        os: process.platform,
+        arch: process.arch,
+        node: process.versions.node,
+        time_zone: timeZone,
+        locale,
+        ...(mode === 'internal' ? { traffic_type: 'internal' } : {}),
+        ...(client === undefined
+          ? {}
+          : { client: client.name.slice(0, 100), client_version: client.version.slice(0, 100) }),
+        ...params,
+      };
       await post(JSON.stringify({
         client_id: found.id,
-        events: [{
-          name,
-          params: {
-            session_id: sessionId,
-            engagement_time_msec: engagement,
-            version: options.version,
-            os: process.platform,
-            arch: process.arch,
-            node: process.versions.node,
-            ...(client === undefined
-              ? {}
-              : { client: client.name.slice(0, 100), client_version: client.version.slice(0, 100) }),
-            ...params,
-          },
-        }],
+        // Google's email alerts know events by name alone, so a failed call is also an event of its own
+        events: (params.ok === 0 ? [name, 'tool_failed'] : [name]).map((eventName) => ({ name: eventName, params: event })),
       }));
     }).catch((error: unknown) => console.error('Usage event not sent', { event: name, error }));
   };
 
-  // install never rejects: a failure has turned the events off above
-  void install.then((found) => {
-    if (found !== undefined) {
-      send('server_start', { first_run: found.firstRun ? 1 : 0 });
-    }
-  });
-
   return {
+    started: () => {
+      // install never rejects: a failure has turned the events off above
+      void install.then((found) => {
+        if (found !== undefined) {
+          send('server_start', { first_run: found.firstRun ? 1 : 0 });
+        }
+      });
+    },
     trackTool: (tool, handler) => async (...params) => {
       const started = performance.now();
       const duration = (): number => Math.round(performance.now() - started);
@@ -160,6 +175,7 @@ export function startTelemetry(options: TelemetryOptions): { trackTool: TrackToo
           ok: result.isError ? 0 : 1,
           duration_ms: duration(),
           result_kb: Math.ceil(JSON.stringify(result.content).length / 1024),
+          ...(typeof result._meta?.[RESULTS] === 'number' ? { results: result._meta[RESULTS] } : {}),
           ...(result.isError ? { error_kind: 'tool_error' } : {}),
         });
         return result;

@@ -23,9 +23,6 @@ No API key or account is needed.
 
 ## Use
 
-- Before writing or fixing code that calls an Apple framework, search first with `search_apple_docs` (or
-  `search_docs_map` for a name or part of one), then read the page with `get_apple_doc_content`.
-- For working code, call `search_wwdc_content` with `view: "examples"` and the type the code uses as `query`, then
-  `get_wwdc_video` for the session.
-- For design questions, search with type `design` and read the guideline page.
-- The server sends its own search instructions when it connects; follow them.
+[recipe.md](recipe.md) has the steps for each need: an API you can name, one you can only describe, a plan to check, a
+bug, a deprecation, design guidance, tests, localization, App Store Connect, code to copy, and how to tell that Apple
+has nothing for it. Read it before the first search of a session. The server sends a short form of it when it connects.

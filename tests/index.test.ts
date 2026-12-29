@@ -13,6 +13,8 @@ import { searchFrameworkSymbols } from '../src/tools/search-framework-symbols.js
 import { parseSearchResults } from '../src/tools/search-parser.js';
 import { connectClient } from './helpers/test-helpers.js';
 
+// An address stands for itself here; tests/tools/page-address.test.ts checks how one is found
+vi.mock('../src/tools/page-address.js', () => ({ currentAddress: async (page: string) => page }));
 vi.mock('../src/tools/doc-fetcher.js', () => ({ fetchAppleDocJson: vi.fn() }));
 vi.mock('../src/tools/get-documentation-updates.js', () => ({ handleGetDocumentationUpdates: vi.fn() }));
 vi.mock('../src/tools/list-technologies.js', () => ({ handleListTechnologies: vi.fn() }));
@@ -72,6 +74,16 @@ describe('the server', () => {
     });
 
     expect(read).toHaveBeenCalledWith('https://developer.apple.com/documentation/swiftui', 'swift');
+  });
+
+  it('reads a list of pages in one call, a failure in its place, and fails only when all do', async () => {
+    vi.mocked(fetchAppleDocJson).mockImplementation(async (url) => url.endsWith('gone') ? Promise.reject(new Error('no page')) : answer(`Page ${url}`));
+    const call = (url: string[]) => client.callTool({ name: 'get_apple_doc_content', arguments: { url } });
+
+    const mixed = await call(['/a', '/gone', '/b']);
+    expect(mixed.isError).toBe(false);
+    expect(mixed.content).toEqual([{ type: 'text', text: 'Page /a\n\n---\n\n# /gone\n\nNot read: no page\n\n---\n\nPage /b' }]);
+    expect((await call(['/gone', '/gone'])).isError).toBe(true);
   });
 
   it('fills the defaults a tool leaves to its schema', async () => {

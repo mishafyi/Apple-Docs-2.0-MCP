@@ -262,6 +262,11 @@ describe('WWDC Handlers', () => {
       expect(result).toContain('translator.translate');
     });
 
+    test('finds either of several texts split at |, and takes || as code', async () => {
+      expect(await handleSearchWWDCContent('nonexistent|translator', 'code')).toContain('**Code**');
+      expect(await handleSearchWWDCContent('nonexistent || translator', 'code')).not.toContain('**Code**');
+    });
+
     test('should search in both transcript and code', async () => {
       const result = await handleSearchWWDCContent('translate', 'both');
 

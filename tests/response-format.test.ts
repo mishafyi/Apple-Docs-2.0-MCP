@@ -13,7 +13,8 @@ vi.mock('../src/utils/wwdc-data-source.js', () => ({
 import { searchAppleDocsSchema } from '../src/schemas/search.schema.js';
 import { connectClient } from './helpers/test-helpers.js';
 
-vi.mock('../src/utils/http-client.js', () => ({
+vi.mock('../src/utils/http-client.js', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../src/utils/http-client.js')>(),
   httpClient: {
     getText: vi.fn().mockResolvedValue('<html><body><ul class="search-results"></ul></body></html>'),
     postText: vi.fn().mockResolvedValue(''),

@@ -1,20 +1,15 @@
-import { readFile, stat } from 'fs/promises';
-import { fileURLToPath } from 'url';
+import { createRequire } from 'node:module';
+import type { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import { LRUCache } from 'lru-cache';
-
-import { cachedFetch } from '../utils/cache.js';
-import { CACHE_TTL } from '../utils/constants.js';
+import { RESULTS } from '../utils/telemetry.js';
 
 /**
- * The docs map `scripts/build-docs-map.ts` writes: one page a row, under a header naming the columns; `listed_in`
- * holds the IDs of the other technologies whose sidebars list the page
+ * The docs map, one row a page, which `scripts/build-docs-map-db.ts` makes from `api-map/apple-docs-map.tsv` at each
+ * build. SQLite reads it from disk: parsed into memory it took every session's server 620 MB.
  */
-const MAP_PATH = fileURLToPath(new URL('../../api-map/apple-docs-map.tsv', import.meta.url));
-/** The file beside a map holding the day it was built, YYYY-MM-DD: a file's own date is the day npm installed it */
-export const builtPathOf = (mapPath: string): string => `${mapPath.replace(/\.tsv$/, '')}-built.txt`;
-/** The map's columns, which `scripts/build-docs-map.ts` writes in this order */
-export const MAP_COLUMNS = ['url', 'title', 'kind', 'technology', 'group', 'tree', 'technology_id', 'marks', 'listed_in'] as const;
+const DOCS_MAP_DB = fileURLToPath(new URL('../../dist/apple-docs-map.sqlite', import.meta.url));
 
 /** A `technology` the map has no pages for: answered as an error, not as "no page has it", which a typo would fake */
 class UnknownTechnologyError extends Error {}
@@ -22,97 +17,147 @@ class UnknownTechnologyError extends Error {}
 /** A `kind` no page in the map has */
 class UnknownKindError extends Error {}
 
-/** A map without a column the tool reads: built by another version of the build script */
-class MissingColumnError extends Error {}
-
-interface DocsMap {
-  rows: string[][];
-  column: Record<(typeof MAP_COLUMNS)[number], number>;
-  /** Each technology's ID by its name and by its ID, lowercase, as the rows pair them */
-  technologyIds: Map<string, string>;
-  kinds: Set<string>;
-  /** The day the map was built, YYYY-MM-DD */
-  built: string;
+export interface MapPage {
+  url: string;
+  title: string;
+  kind: string;
+  technology: string;
+  /** The page it sits under in its technology's sidebar */
+  parent: string;
+  marks: string;
 }
 
-/**
- * The parsed map, held while in use: keyed by the file's modification time, so a rebuilt map is read again, and freed
- * after 30 idle minutes, as every session's server holds its own (about 270 MB)
- */
-const mapCache = new LRUCache<string, DocsMap>({
-  max: 1,
-  ttl: CACHE_TTL.DOCS_MAP_IDLE,
-  updateAgeOnGet: true,
-  ttlAutopurge: true,
-  fetchMethod: async () => parseMap(await readFile(MAP_PATH, 'utf8'), (await readFile(builtPathOf(MAP_PATH), 'utf8')).trim()),
-});
-
-function parseMap(text: string, built: string): DocsMap {
-  const [header = '', ...lines] = text.split('\n');
-  const names = header.split('\t');
-  const column = Object.fromEntries(MAP_COLUMNS.map((name) => {
-    const index = names.indexOf(name);
-    if (index < 0) {
-      throw new MissingColumnError(`${MAP_PATH} has no "${name}" column; rebuild it with scripts/build-docs-map.ts`);
-    }
-    return [name, index];
-  })) as DocsMap['column'];
-  const rows = lines.filter(Boolean).map((line) => line.split('\t'));
-  const pairs = rows.map((row) => [row[column.technology] ?? '', row[column.technology_id] ?? ''] as const);
-  return {
-    rows,
-    column,
-    technologyIds: new Map(pairs.flatMap(([name, id]) => [[name.toLowerCase(), id], [id.toLowerCase(), id]])),
-    kinds: new Set(rows.map((row) => row[column.kind] ?? '')),
-    built,
-  };
+/** A page with the last part of its address, in lowercase */
+interface NamedPage extends MapPage {
+  name: string;
 }
 
+/** A page among all the `total` that matched */
+interface CountedPage extends MapPage {
+  total: number;
+}
+
+/** Bun's own SQLite, whose databases take the calls made here as Node's do */
+interface BunSqlite {
+  Database: new (file: string, options: { readonly: boolean }) => DatabaseSync;
+}
+
+/** The map by the runtime's SQLite. Some run the server on Bun, which has had Node's only since 1.4, so it isn't imported. */
+function openMap(): DatabaseSync {
+  const node = process.getBuiltinModule('node:sqlite') as { DatabaseSync: typeof DatabaseSync } | undefined;
+  return node ? new node.DatabaseSync(DOCS_MAP_DB, { readOnly: true })
+    : new (createRequire(import.meta.url)('bun:sqlite') as BunSqlite).Database(DOCS_MAP_DB, { readonly: true });
+}
+
+let opened: DatabaseSync | undefined;
+/** The package's docs map, opened at the first use */
+export const docsMap = (): DatabaseSync => (opened ??= openMap());
+
+/** `text` for a LIKE pattern: "_" and "%" are signs of a Swift name here, not wildcards */
+const escaped = (text: string): string => text.replace(/[\\%_]/g, '\\$&');
+const containing = (text: string): string => `%${escaped(text)}%`;
+const LIKE = 'LIKE ? ESCAPE \'\\\'';
+const COLUMNS = 'url, title, kind, technology, parent, marks';
+/** The most pages of one name an error lists */
+const ALIKE_SHOWN = 10;
+
+const line = (page: MapPage): string => `- **${page.title}** · ${page.kind}${page.marks ? ` · ${page.marks}` : ''} · ` +
+  `${page.technology}${page.parent ? ` › ${page.parent}` : ''} · ${page.url}`;
+
 /**
- * The pages whose title contains `query`, in any case and as typed, shortest titles first, within `technologies` (by
- * name or ID, every page their sidebars list) and `kind` when given: the docs map's shell search (awk, sort -n, head)
- * as a tool, without awk reading `(`, `.` or `*` in a Swift name as a pattern.
+ * The map's pages for `query`: those with it whole in their title or in their address's last part, which keeps Apple's
+ * short name ("waitforexistence(timeout:)") where a title may spell out types, then those with its every word, split at
+ * spaces and dots; the shortest titles first. Within `technologies` (by name or ID, every page their sidebars list) and
+ * `kind` when given; where those leave nothing, the pages elsewhere.
  */
-export async function handleSearchDocsMap(query: string, technologies: string[] | undefined, kind: string | undefined,
-  limit: number): Promise<string> {
-  const map = await cachedFetch(mapCache, String((await stat(MAP_PATH)).mtimeMs));
-  const { column } = map;
-  const unknown = (technologies ?? []).filter((name) => !map.technologyIds.has(name.toLowerCase()));
+export function handleSearchDocsMap(map: DatabaseSync, query: string, technologies: string[], kind: string | undefined,
+  limit: number): CallToolResult {
+  const answer = (text: string, results: number): CallToolResult => ({ content: [{ type: 'text', text }], _meta: { [RESULTS]: results } });
+  const built = String(map.prepare('SELECT built FROM map').get()?.['built']);
+  const ids = technologies.map((name) =>
+    map.prepare('SELECT id FROM technologies WHERE name = ?1 COLLATE NOCASE OR id = ?1 COLLATE NOCASE').get(name)?.['id']);
+  const unknown = technologies.filter((_, index) => ids[index] === undefined);
   if (unknown.length > 0) {
     throw new UnknownTechnologyError(`The docs map has no technology named ${unknown.map((name) => `"${name}"`).join(', ')}; ` +
       'use a name as list_technologies or these results show it ("SwiftUI", "Human Interface Guidelines"), or its ID ("swiftui").');
   }
-  if (kind !== undefined && !map.kinds.has(kind)) {
-    throw new UnknownKindError(`No page in the docs map is of kind "${kind}"; its kinds: ${[...map.kinds].sort().join(', ')}.`);
+  const kinds = map.prepare('SELECT name FROM kinds').all().map((row) => row['name']);
+  if (kind !== undefined && !kinds.includes(kind)) {
+    throw new UnknownKindError(`No page in the docs map is of kind "${kind}"; its kinds: ${kinds.join(', ')}.`);
   }
-  const wanted = technologies && new Set(technologies.map((name) => map.technologyIds.get(name.toLowerCase())));
-  const needle = query.toLowerCase();
-  // Ties in length keep sort's order of the printed row, as the shell search does.
-  const hits = map.rows
-    .filter((row) => (row[column.title] ?? '').toLowerCase().includes(needle) &&
-      (!wanted || [row[column.technology_id], ...(row[column.listed_in] ?? '').split(', ')].some((id) => wanted.has(id))) &&
-      (kind === undefined || row[column.kind] === kind))
-    .map((row) => ({ row, title: row[column.title] ?? '', key: `${row[column.title]}\t${row[column.technology]}\t${row[column.url]}` }))
-    .sort((a, b) => a.title.length - b.title.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  const scope = [technologies ? ` in ${technologies.join(', ')}` : '', kind ? ` of kind ${kind}` : ''].join('');
-  if (hits.length === 0) {
-    return `No page${scope} in the docs map (built ${map.built}) has "${query}" in its title. ` +
-      'Search by what it does with search_apple_docs.';
+  const phrase = query.toLowerCase().replaceAll('*', '').trim();
+  const words = phrase.split(/[\s.]+/).filter(Boolean);
+  const whole = `(title ${LIKE} OR name ${LIKE})`;
+  // A query of wildcards alone has no words: every page
+  const matched = `(${whole} OR (${words.map(() => `(title ${LIKE} OR url ${LIKE})`).join(' AND ') || 'TRUE'}))`;
+  const matchedValues = [phrase, phrase, ...words.flatMap((word) => [word, word])].map(containing);
+  const scoped = [
+    ...(ids.length > 0 ? [`(${ids.map(() => 'technology_id = ? OR \', \' || listed_in || \',\' LIKE \'%, \' || ? || \',%\'').join(' OR ')})`] : []),
+    ...(kind === undefined ? [] : ['kind = ?']),
+  ];
+  const scopedValues = [...ids.flatMap((id) => [String(id), String(id)]), ...(kind === undefined ? [] : [kind])];
+  const pagesWhere = (conditions: string[], values: string[]): CountedPage[] =>
+    map.prepare(`SELECT ${COLUMNS}, count(*) OVER () AS total FROM pages WHERE ${conditions.join(' AND ')} ` +
+      `ORDER BY ${whole} DESC, length(title), url LIMIT ?`)
+      .all(...values, ...matchedValues.slice(0, 2), limit) as unknown as CountedPage[];
+  const scope = [technologies.length > 0 ? ` in ${technologies.join(', ')}` : '', kind ? ` of kind ${kind}` : ''].join('');
+  const inScope = pagesWhere([matched, ...scoped], [...matchedValues, ...scopedValues]);
+  const pages = inScope.length > 0 || scope === '' ? inScope : pagesWhere([matched], matchedValues);
+  const total = pages[0]?.total;
+  if (total === undefined) {
+    return answer(`No page in the docs map (built ${built}) has "${query}" in its title or address. ` +
+      'Search by what it does with search_apple_docs.', 0);
   }
-  const shown = hits.slice(0, limit);
-  const count = hits.length === 1 ? '1 page has it in its title'
-    : `${hits.length} pages have it in their title${shown.length < hits.length ? `; the ${shown.length} shortest below` : ''}`;
-  return [
+  const count = `${total} ${total === 1 ? 'page' : 'pages'}${pages.length < total ? `, the closest ${pages.length} below` : ''}`;
+  return answer([
     `# Docs map: "${query}"${scope}`,
     '',
-    `${count}. The map was built ${map.built}; read a page with get_apple_doc_content.`,
+    `${inScope.length > 0 ? `${count}.` : `None${scope}; elsewhere, ${count}.`} The map was built ${built}; read a page with get_apple_doc_content.`,
     '',
-    ...shown.map(({ row }) => {
-      // The tree is the page's place in its technology's sidebar; its last part, the page it sits under
-      const parent = (row[column.tree] ?? '').split(' › ').pop();
-      const marks = row[column.marks] ? ` · ${row[column.marks]}` : '';
-      return `- **${row[column.title]}** · ${row[column.kind]}${marks} · ${row[column.technology]}` +
-        `${parent ? ` › ${parent}` : ''} · ${row[column.url]}`;
-    }),
-  ].join('\n');
+    ...pages.map(line),
+  ].join('\n'), total);
+}
+
+/** A name no page has, or that several have: with the pages it may mean */
+class PageNameError extends Error {}
+
+/** The last part of a page's address without labels and the hash Apple adds where addresses collide: "load(_:)-32ngj" is "load" */
+const baseOf = (name: string): string => name.replace(/(\(.*\))?(-[0-9a-z]{4,6}|-swift\.[a-z.]+)?$/, '');
+
+/** The pages named `base`, whatever their labels, the shortest addresses first */
+const pagesNamed = (map: DatabaseSync, base: string): NamedPage[] =>
+  (map.prepare(`SELECT ${COLUMNS}, name FROM pages WHERE name ${LIKE} ORDER BY length(url)`)
+    .all(`${escaped(base)}%`) as unknown as NamedPage[])
+    .filter((page) => baseOf(page.name) === base);
+
+/**
+ * The address of the one page named `name`: an API's name as code writes it ("ImageRenderer", "View.sheet",
+ * "waitForExistence(timeout:)") or an article's title. Without labels, a function's overloads are several pages.
+ */
+export function addressOf(map: DatabaseSync, name: string): string {
+  const parts = name.toLowerCase().split(/[./](?=[^\s])/);
+  const last = parts.at(-1) ?? '';
+  const named = pagesNamed(map, last.split('(')[0] ?? '').filter((page) =>
+    parts.slice(0, -1).every((part) => page.url.toLowerCase().includes(`/${part}/`)) &&
+    (!last.includes('(') || page.name === last || page.name.startsWith(`${last}-`)));
+  // An article goes by its title, which its address may shorten
+  const pages = named.length > 0 ? named
+    : map.prepare(`SELECT ${COLUMNS} FROM pages WHERE title = ? COLLATE NOCASE`).all(name) as unknown as MapPage[];
+  const [page, ...others] = pages;
+  if (!page) {
+    throw new PageNameError(`No page is named "${name}"; look it up with search_docs_map, or search_apple_docs for what it does`);
+  }
+  if (others.length > 0) {
+    throw new PageNameError(`${pages.length} pages are named "${name}"${pages.length > ALIKE_SHOWN ? `, the first ${ALIKE_SHOWN} below` : ''}; ` +
+      `read one by its address:\n${pages.slice(0, ALIKE_SHOWN).map(line).join('\n')}`);
+  }
+  return page.url;
+}
+
+/** The pages named like the missing one at `url`, those whose address starts most like it first: what one guessed or grown old may mean */
+export function pagesLike(map: DatabaseSync, url: string): string {
+  const wanted = url.toLowerCase().replace(/\/$/, '');
+  const shared = (page: NamedPage): number => [...wanted, ''].findIndex((char, index) => page.url[index]?.toLowerCase() !== char);
+  return pagesNamed(map, baseOf(wanted.slice(wanted.lastIndexOf('/') + 1)))
+    .toSorted((a, b) => shared(b) - shared(a)).slice(0, ALIKE_SHOWN).map(line).join('\n');
 }
