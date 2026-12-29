@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "docs": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "apple-docs-2.0-mcp@3.2.1"
+      ]
+    }
+  }
+}

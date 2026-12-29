@@ -2,7 +2,7 @@
  * Anonymous usage events, sent to the project's Google Analytics 4 property over the Measurement Protocol (README,
  * "Usage data"): server_start once a client has connected, tool_call for each call and tool_failed for a failed one, never
  * a call's arguments, its result or an error's text. DO_NOT_TRACK=1 or APPLE_DOCS_MCP_TELEMETRY=0 turns them off; APPLE_DOCS_MCP_TELEMETRY=internal
- * marks them as the maintainer's own, which the property's internal-traffic filter leaves out.
+ * marks them as the maintainer's own: Google Analytics keeps them, named "Internal Traffic" (its filter stays in testing).
  */
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

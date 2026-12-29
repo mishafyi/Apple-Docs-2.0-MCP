@@ -1,13 +1,13 @@
 <!doctype html>
 <!-- 400×400 logo in the banner's style (Cline's marketplace asks for a 400×400 PNG). Render: chrome --headless=new
-     --force-device-scale-factor=1 --window-size=400,400 --screenshot=logo.png file://…/logo.html -->
+     --force-device-scale-factor=1 --default-background-color=00000000 --window-size=400,400 --screenshot=logo.png file://…/logo.html -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Apple Docs 2.0 MCP logo</title>
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 400px; height: 400px; overflow: hidden; background: #000; display: grid; place-items: center; -webkit-font-smoothing: antialiased; }
+  body { width: 400px; height: 400px; overflow: hidden; background: transparent; display: grid; place-items: center; -webkit-font-smoothing: antialiased; }
   .term { width: 340px; height: 340px; border-radius: 44px; background: #1c1c1e; border: 2px solid #2c2c2e; display: flex; flex-direction: column; overflow: hidden; }
   .lights { height: 58px; display: flex; gap: 12px; align-items: center; padding: 0 26px; border-bottom: 2px solid #2c2c2e; }
   .lights i { width: 18px; height: 18px; border-radius: 50%; }
