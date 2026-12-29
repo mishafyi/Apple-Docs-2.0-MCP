@@ -13,8 +13,13 @@ class WWDCDataNotFoundError extends Error {}
  * A bundled file's text; `what` names it in the error when the bundle doesn't have it ("Video 2025-219")
  */
 async function fetchData(filePath: string, what: string): Promise<string> {
+  const file = path.join(WWDC_DATA_DIR, filePath);
+  // A year or an ID with "../" in it names a file outside the data
+  if (!file.startsWith(WWDC_DATA_DIR + path.sep)) {
+    throw new WWDCDataNotFoundError(`${what} not found in the bundled WWDC data`);
+  }
   try {
-    return await fs.readFile(path.join(WWDC_DATA_DIR, filePath), 'utf-8');
+    return await fs.readFile(file, 'utf-8');
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       throw new WWDCDataNotFoundError(`${what} not found in the bundled WWDC data`, { cause: error });

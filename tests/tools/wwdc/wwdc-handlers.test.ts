@@ -1,6 +1,9 @@
 import type { MockedFunction } from 'vitest';
 import { vi, describe, test, expect, beforeEach } from 'vitest';
 
+import { textOf } from '../../helpers/test-helpers.js';
+import { RESULTS } from '../../../src/utils/telemetry.js';
+
 import {
   handleListWWDCVideos,
   handleSearchWWDCContent,
@@ -88,12 +91,13 @@ describe('WWDC Handlers', () => {
 
       mockLoadYearIndex.mockResolvedValue(mockYearIndex);
 
-      const result = await handleListWWDCVideos();
+      const result = textOf(await handleListWWDCVideos());
 
       expect(result).toContain('WWDC Video List');
       expect(result).toContain('Meet the Translation API');
       expect(mockLoadGlobalMetadata).toHaveBeenCalled();
       expect(mockLoadYearIndex).toHaveBeenCalledWith('2025');
+      expect((await handleListWWDCVideos())._meta).toEqual({ [RESULTS]: 3 });
     });
 
     test('should filter videos by year', async () => {
@@ -115,7 +119,7 @@ describe('WWDC Handlers', () => {
 
       mockLoadYearIndex.mockResolvedValue(mockYearIndex);
 
-      const result = await handleListWWDCVideos('2025');
+      const result = textOf(await handleListWWDCVideos('2025'));
 
       expect(result).toContain('WWDC2025');
       expect(result).toContain('Meet the Translation API');
@@ -134,7 +138,7 @@ describe('WWDC Handlers', () => {
 
       mockLoadTopicIndex.mockResolvedValue(mockTopicIndex);
 
-      const result = await handleListWWDCVideos(undefined, 'machine-learning-ai');
+      const result = textOf(await handleListWWDCVideos(undefined, 'machine-learning-ai'));
 
       expect(result).toContain('Machine Learning & AI');
       expect(result).toContain('Meet the Translation API');
@@ -161,7 +165,7 @@ describe('WWDC Handlers', () => {
         return Promise.reject(new Error('Video not found'));
       });
 
-      const result = await handleListWWDCVideos('2025', undefined, true);
+      const result = textOf(await handleListWWDCVideos('2025', undefined, true));
 
       expect(result).toContain('Meet the Translation API');
       expect(result).not.toContain('No Code Video');
@@ -246,7 +250,7 @@ describe('WWDC Handlers', () => {
     });
 
     test('should search in transcripts', async () => {
-      const result = await handleSearchWWDCContent('async await', 'transcript');
+      const result = textOf(await handleSearchWWDCContent('async await', 'transcript'));
 
       expect(result).toContain('WWDC Content Search Results');
       expect(result).toContain('Meet the Translation API');
@@ -255,7 +259,7 @@ describe('WWDC Handlers', () => {
     });
 
     test('should search in code examples', async () => {
-      const result = await handleSearchWWDCContent('translator', 'code');
+      const result = textOf(await handleSearchWWDCContent('translator', 'code'));
 
       expect(result).toContain('WWDC Content Search Results');
       expect(result).toContain('Basic Translation\n```swift');
@@ -263,19 +267,19 @@ describe('WWDC Handlers', () => {
     });
 
     test('finds either of several texts split at |, and takes || as code', async () => {
-      expect(await handleSearchWWDCContent('nonexistent|translator', 'code')).toContain('**Code**');
-      expect(await handleSearchWWDCContent('nonexistent || translator', 'code')).not.toContain('**Code**');
+      expect(textOf(await handleSearchWWDCContent('nonexistent|translator', 'code'))).toContain('**Code**');
+      expect(textOf(await handleSearchWWDCContent('nonexistent || translator', 'code'))).not.toContain('**Code**');
     });
 
     test('should search in both transcript and code', async () => {
-      const result = await handleSearchWWDCContent('translate', 'both');
+      const result = textOf(await handleSearchWWDCContent('translate', 'both'));
 
       expect(result).toContain('Meet the Translation API');
       expect(result).toContain('translator.translate');
     });
 
     test('should filter by year', async () => {
-      const result = await handleSearchWWDCContent('translate', 'both', '2025');
+      const result = textOf(await handleSearchWWDCContent('translate', 'both', '2025'));
 
       expect(result).toContain('Meet the Translation API');
       expect(mockLoadYearIndex).toHaveBeenCalledWith('2025');
@@ -283,9 +287,10 @@ describe('WWDC Handlers', () => {
     });
 
     test('should handle no results', async () => {
-      const result = await handleSearchWWDCContent('nonexistent', 'both');
+      const result = textOf(await handleSearchWWDCContent('nonexistent', 'both'));
 
       expect(result).toContain('No content found');
+      expect((await handleSearchWWDCContent('nonexistent', 'both'))._meta).toEqual({ [RESULTS]: 0 });
     });
 
     test('should handle errors gracefully', async () => {
@@ -448,7 +453,7 @@ describe('WWDC Handlers', () => {
     });
 
     test('should get all code examples', async () => {
-      const result = await handleGetWWDCCodeExamples();
+      const result = textOf(await handleGetWWDCCodeExamples());
 
       expect(result).toContain('WWDC Code Examples');
       expect(result).toContain('Animation Example');
@@ -456,7 +461,7 @@ describe('WWDC Handlers', () => {
     });
 
     test('should filter by framework', async () => {
-      const result = await handleGetWWDCCodeExamples('SwiftUI');
+      const result = textOf(await handleGetWWDCCodeExamples('SwiftUI'));
 
       expect(result).toContain('Animation Example');
       expect(result).not.toContain('UIKit Example');
@@ -476,7 +481,7 @@ describe('WWDC Handlers', () => {
         return Promise.reject(new Error('Video not found'));
       });
 
-      const result = await handleGetWWDCCodeExamples();
+      const result = textOf(await handleGetWWDCCodeExamples());
 
       expect(result).toContain('No code examples found');
     });

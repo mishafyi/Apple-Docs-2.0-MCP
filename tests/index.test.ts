@@ -97,7 +97,7 @@ describe('the server', () => {
   });
 
   it('passes every argument it is given, in order', async () => {
-    const symbols = vi.mocked(searchFrameworkSymbols).mockResolvedValue('Symbols');
+    const symbols = vi.mocked(searchFrameworkSymbols).mockResolvedValue(answer('Symbols'));
     const updates = vi.mocked(handleGetDocumentationUpdates).mockResolvedValue('Updates');
 
     await client.callTool({

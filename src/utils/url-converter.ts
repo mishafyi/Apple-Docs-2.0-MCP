@@ -19,7 +19,8 @@ export function convertToJsonApiUrl(webUrl: string): string | null {
 
     let path = urlObj.pathname;
 
-    if (path.includes(APPLE_PATHS.DOCUMENTATION)) {
+    // Only at the start: the documentation archive's pages (/library/archive/documentation/…) have no JSON
+    if (path.startsWith(APPLE_PATHS.DOCUMENTATION)) {
       path = path.replace(APPLE_PATHS.DOCUMENTATION, '');
       return `${APPLE_URLS.TUTORIALS_DATA}documentation/${path}.json`;
     }

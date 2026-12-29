@@ -38,6 +38,8 @@ describe('usage events', () => {
     const handler = async (): Promise<{ content: [] }> => ({ content: [] });
     expect(start({ DO_NOT_TRACK: '1' }).trackTool('search_apple_docs', handler)).toBe(handler);
     expect(start({ APPLE_DOCS_MCP_TELEMETRY: '0' }).trackTool('search_apple_docs', handler)).toBe(handler);
+    const [transport] = InMemoryTransport.createLinkedPair();
+    expect(start({ DO_NOT_TRACK: '1' }).watch(transport)).toBe(transport);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -86,6 +88,29 @@ describe('usage events', () => {
     await vi.waitFor(() => expect(events().some((event) => event.name === 'tool_call')).toBe(true));
     expect(events().find((event) => event.name === 'tool_call')?.params)
       .toMatchObject({ tool: 'search_docs_map', ok: 1, client: 'claude-code', client_version: '3.1.0' });
+    await sdkClient.close();
+  });
+
+  it('counts the calls the SDK refuses before a tool runs, each call once, and never their arguments', async () => {
+    const server = new McpServer({ name: 'apple-docs-mcp', version: 'test' });
+    const { trackTool, watch } = startTelemetry({ version: '9.9.9', client: () => server.server.getClientVersion(), env: {}, configDir });
+    server.registerTool('search_docs_map', { inputSchema: { query: z.string().max(20) } }, trackTool('search_docs_map',
+      async ({ query }) => ({ content: [{ type: 'text', text: `pages named ${query}` }] })));
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const sdkClient = new Client({ name: 'claude-code', version: '3.1.0' });
+    await Promise.all([server.connect(watch(serverSide)), sdkClient.connect(clientSide)]);
+
+    expect((await sdkClient.callTool({ name: 'search_docs_map', arguments: { query: 'NavigationStack' } })).isError).toBeUndefined();
+    expect((await sdkClient.callTool({ name: 'search_docs_map', arguments: { query: 'secret-query, far too long' } })).isError).toBe(true);
+    expect((await sdkClient.callTool({ name: 'get_related_apis', arguments: { url: 'secret-query' } })).isError).toBe(true);
+    await vi.waitFor(() => expect(events()).toHaveLength(5));
+    expect(events().map(({ name, params }) => [name, params.tool, params.ok, params.error_kind])).toEqual([
+      ['tool_call', 'search_docs_map', 1, undefined],
+      ['tool_call', 'search_docs_map', 0, 'invalid_input'], ['tool_failed', 'search_docs_map', 0, 'invalid_input'],
+      ['tool_call', 'get_related_apis', 0, 'unknown_name'], ['tool_failed', 'get_related_apis', 0, 'unknown_name'],
+    ]);
+    expect(events()[1]?.params).toMatchObject({ client: 'claude-code', duration_ms: expect.any(Number) });
+    expect(JSON.stringify(vi.mocked(fetch).mock.calls)).not.toContain('secret-query');
     await sdkClient.close();
   });
 

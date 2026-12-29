@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DO_NOT_TRACK: '1'
-      CALL: npx -y @modelcontextprotocol/inspector --cli npx -y apple-docs-2.0-mcp --method tools/call --tool-name
+      # -e: the inspector passes its own environment on to no server
+      CALL: npx -y @modelcontextprotocol/inspector --cli -e DO_NOT_TRACK=1 npx -y apple-docs-2.0-mcp --method tools/call --tool-name
     steps:
       - uses: actions/setup-node@v7
         with:

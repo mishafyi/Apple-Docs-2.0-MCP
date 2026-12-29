@@ -3,12 +3,20 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'fs';
+import { existsSync, mkdtempSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import path from 'path';
 
-import { loadGlobalMetadata, loadYearIndex } from '../../src/utils/wwdc-data-source.js';
+import { loadGlobalMetadata, loadVideoData, loadYearIndex } from '../../src/utils/wwdc-data-source.js';
 
 describe('Bundled WWDC data', () => {
+  it('reads no file outside it, whatever the year and the ID say', async () => {
+    const outside = path.join(mkdtempSync(path.join(tmpdir(), 'wwdc-')), '2025-1.json');
+    writeFileSync(outside, '{}');
+    const year = path.join(path.relative('data/wwdc/videos', path.dirname(outside)), '2025');
+    await expect(loadVideoData(year, '1')).rejects.toThrow('not found in the bundled WWDC data');
+  });
+
   it('covers WWDC26, every session with its data file', async () => {
     const meta = await loadGlobalMetadata();
     expect(meta.years).toContain('2026');

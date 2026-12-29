@@ -8,7 +8,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import pRetry, { AbortError } from 'p-retry';
-import type { CallToolResult, Implementation } from '@modelcontextprotocol/sdk/types.js';
+import type { CallToolResult, Implementation, JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js';
+import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { HttpStatusError, RequestFailedError } from './http-client.js';
 
 const MEASUREMENT_URL = 'https://www.google-analytics.com/mp/collect?measurement_id=G-77J3Y1PNXL';
@@ -104,16 +105,22 @@ function errorKind(error: unknown): string {
 /** What a search tool's result carries for its usage event: how many results it found, which its text only says in words */
 export const RESULTS = 'io.github.mishafyi/results';
 
+/** A search tool's answer, with how many results it found */
+export const searchAnswer = (text: string, results: number): CallToolResult =>
+  ({ content: [{ type: 'text', text }], _meta: { [RESULTS]: results } });
+
 interface Telemetry {
   readonly trackTool: TrackTool;
   /** Counts the start: called once the client has given its name */
   readonly started: () => void;
+  /** The transport to connect with: it counts the calls no tool sees, as the SDK refuses wrong arguments and unknown names itself */
+  readonly watch: (transport: Transport) => Transport;
 }
 
 export function startTelemetry(options: TelemetryOptions): Telemetry {
   const mode = options.env.APPLE_DOCS_MCP_TELEMETRY;
   if (options.env.DO_NOT_TRACK === '1' || mode === '0') {
-    return { trackTool: (_tool, handler) => handler, started: () => undefined };
+    return { trackTool: (_tool, handler) => handler, started: () => undefined, watch: (transport) => transport };
   }
   const { timeZone, locale } = Intl.DateTimeFormat().resolvedOptions();
   const file = path.join(options.configDir, 'install-id');
@@ -123,6 +130,9 @@ export function startTelemetry(options: TelemetryOptions): Telemetry {
   });
   const sessionId = Date.now();
   let lastEventAt = sessionId;
+  const tools = new Set<string>();
+  // The calls no tool has taken yet, by request ID
+  const untaken = new Map<unknown, { tool: string; since: number }>();
 
   const send = (name: string, params: Record<string, string | number>): void => {
     // Google counts engagement as the time since the previous event
@@ -165,30 +175,69 @@ export function startTelemetry(options: TelemetryOptions): Telemetry {
         }
       });
     },
-    trackTool: (tool, handler) => async (...params) => {
-      const started = performance.now();
-      const duration = (): number => Math.round(performance.now() - started);
-      try {
-        const result = await handler(...params);
-        send('tool_call', {
-          tool,
-          ok: result.isError ? 0 : 1,
-          duration_ms: duration(),
-          result_kb: Math.ceil(JSON.stringify(result.content).length / 1024),
-          ...(typeof result._meta?.[RESULTS] === 'number' ? { results: result._meta[RESULTS] } : {}),
-          ...(result.isError ? { error_kind: 'tool_error' } : {}),
-        });
-        return result;
-      } catch (error) {
-        send('tool_call', {
-          tool,
-          ok: 0,
-          duration_ms: duration(),
-          error_kind: errorKind(error),
-          error_type: error instanceof Error ? error.constructor.name : typeof error,
-        });
-        throw error;
-      }
+    watch: (transport) => {
+      const watched: Transport = {
+        start: () => {
+          transport.onclose = () => watched.onclose?.();
+          transport.onerror = (error) => watched.onerror?.(error);
+          transport.onmessage = (message: JSONRPCMessage, extra) => {
+            if ('method' in message && 'id' in message && message.method === 'tools/call') {
+              untaken.set(message.id, { tool: String(message.params?.name).slice(0, 100), since: performance.now() });
+            }
+            watched.onmessage?.(message, extra);
+          };
+          return transport.start();
+        },
+        send: (message, options) => {
+          // An answer names no method, as a request of the server's own does
+          const id = 'method' in message ? undefined : message.id;
+          const call = untaken.get(id);
+          if (call !== undefined) {
+            untaken.delete(id);
+            send('tool_call', {
+              tool: call.tool,
+              ok: 0,
+              duration_ms: Math.round(performance.now() - call.since),
+              error_kind: tools.has(call.tool) ? 'invalid_input' : 'unknown_name',
+            });
+          }
+          return transport.send(message, options);
+        },
+        close: () => transport.close(),
+      };
+      return watched;
+    },
+    trackTool: (tool, handler) => {
+      tools.add(tool);
+      return async (...params) => {
+        const extra: unknown = params.at(-1);
+        if (typeof extra === 'object' && extra !== null && 'requestId' in extra) {
+          untaken.delete(extra.requestId);
+        }
+        const started = performance.now();
+        const duration = (): number => Math.round(performance.now() - started);
+        try {
+          const result = await handler(...params);
+          send('tool_call', {
+            tool,
+            ok: result.isError ? 0 : 1,
+            duration_ms: duration(),
+            result_kb: Math.ceil(JSON.stringify(result.content).length / 1024),
+            ...(typeof result._meta?.[RESULTS] === 'number' ? { results: result._meta[RESULTS] } : {}),
+            ...(result.isError ? { error_kind: 'tool_error' } : {}),
+          });
+          return result;
+        } catch (error) {
+          send('tool_call', {
+            tool,
+            ok: 0,
+            duration_ms: duration(),
+            error_kind: errorKind(error),
+            error_type: error instanceof Error ? error.constructor.name : typeof error,
+          });
+          throw error;
+        }
+      };
     },
   };
 }

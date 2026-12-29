@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import type { Mock } from 'vitest';
 import { vi, describe, it, expect, beforeEach } from 'vitest';
 import { searchFrameworkSymbols } from '../../src/tools/search-framework-symbols.js';
-import { mockData, createTestFrameworkIndex } from '../helpers/test-helpers.js';
+import { mockData, createTestFrameworkIndex, textOf } from '../helpers/test-helpers.js';
+import { RESULTS } from '../../src/utils/telemetry.js';
 
 vi.mock('../../src/utils/http-client.js');
 
@@ -24,7 +25,7 @@ describe('searchFrameworkSymbols', () => {
       
       (httpClient.getJson as Mock).mockResolvedValue(mockData.frameworkIndex);
 
-      const result = await searchFrameworkSymbols('uikit', 'class', undefined, 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'class', undefined, 10));
 
       expect(httpClient.getJson).toHaveBeenCalledWith(
         'https://developer.apple.com/tutorials/data/index/uikit'
@@ -32,12 +33,14 @@ describe('searchFrameworkSymbols', () => {
       expect(result).toContain('UIView');
       expect(result).toContain('UIViewController');
       expect(result).toContain('Found:** 4 pages');
+      expect((await searchFrameworkSymbols('uikit', 'class', '*Nothing', 10))._meta).toEqual({ [RESULTS]: 0 });
+      expect((await searchFrameworkSymbols('uikit', 'class', undefined, 1))._meta).toEqual({ [RESULTS]: 4 });
     });
 
     it('should search with wildcard pattern', async () => {
       (httpClient.getJson as Mock).mockResolvedValue(mockData.frameworkIndex);
 
-      const result = await searchFrameworkSymbols('uikit', 'class', '*View', 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'class', '*View', 10));
 
       expect(result).toContain('UIView');
       expect(result).toContain('UITableView');
@@ -49,7 +52,7 @@ describe('searchFrameworkSymbols', () => {
     it('should search all symbol types', async () => {
       (httpClient.getJson as Mock).mockResolvedValue(mockData.frameworkIndex);
 
-      const result = await searchFrameworkSymbols('uikit', 'all', undefined, 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'all', undefined, 10));
 
       expect(result).toContain('## class (4)');
       expect(result).toContain('## struct (1)');
@@ -71,7 +74,7 @@ describe('searchFrameworkSymbols', () => {
         createTestFrameworkIndex(manyItems)
       );
 
-      const result = await searchFrameworkSymbols('uikit', 'class', undefined, 5);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'class', undefined, 5));
 
       const classLinks = (result.match(/\[.*?\]/g) || []).length;
       expect(classLinks).toBe(5);
@@ -108,7 +111,7 @@ describe('searchFrameworkSymbols', () => {
         }
       });
 
-      const result = await searchFrameworkSymbols('uikit', 'macro', undefined, 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'macro', undefined, 10));
 
       expect(result).toContain('No page in the UIKit index of kind macro');
     });
@@ -124,7 +127,7 @@ describe('searchFrameworkSymbols', () => {
     it('reads brackets as a glob reads them, one of the letters inside', async () => {
       (httpClient.getJson as Mock).mockResolvedValue(mockData.frameworkIndex);
 
-      const result = await searchFrameworkSymbols('uikit', 'class', 'UI[View]*', 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'class', 'UI[View]*', 10));
 
       expect(result).toContain('UIView');
       expect(result).not.toContain('UITableView');
@@ -156,7 +159,7 @@ describe('searchFrameworkSymbols', () => {
 
       (httpClient.getJson as Mock).mockResolvedValue(nestedIndex);
 
-      const result = await searchFrameworkSymbols('uikit', 'class', undefined, 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'class', undefined, 10));
 
       expect(result).toContain('UIView');
       expect(result).toContain('Found:** 1 page');
@@ -165,9 +168,9 @@ describe('searchFrameworkSymbols', () => {
     it('should handle framework name case variations', async () => {
       (httpClient.getJson as Mock).mockResolvedValue(mockData.frameworkIndex);
 
-      const result1 = await searchFrameworkSymbols('UIKit', 'class', undefined, 1);
-      const result2 = await searchFrameworkSymbols('UIKIT', 'class', undefined, 1);
-      const result3 = await searchFrameworkSymbols('uikit', 'class', undefined, 1);
+      const result1 = textOf(await searchFrameworkSymbols('UIKit', 'class', undefined, 1));
+      const result2 = textOf(await searchFrameworkSymbols('UIKIT', 'class', undefined, 1));
+      const result3 = textOf(await searchFrameworkSymbols('uikit', 'class', undefined, 1));
 
       // All should call the same lowercase URL: one download, cached
       expect(httpClient.getJson).toHaveBeenCalledWith(
@@ -198,7 +201,7 @@ describe('searchFrameworkSymbols', () => {
 
       (httpClient.getJson as Mock).mockResolvedValue(flaggedIndex);
 
-      const result = await searchFrameworkSymbols('uikit', 'class', undefined, 10);
+      const result = textOf(await searchFrameworkSymbols('uikit', 'class', undefined, 10));
 
       expect(result).toContain('BetaClass**');
       expect(result).toContain('*(class, beta)*');

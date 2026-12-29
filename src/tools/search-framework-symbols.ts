@@ -1,8 +1,10 @@
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { siteUrl } from '../utils/url-converter.js';
 import { minimatch } from 'minimatch';
 
 import { cachedJson, indexCache } from '../utils/cache.js';
 import { APPLE_URLS } from '../utils/constants.js';
+import { searchAnswer } from '../utils/telemetry.js';
 import { technologyId, technologyNames } from './list-technologies.js';
 import type { RenderIndex, RenderIndexNode } from '../types/docc.js';
 
@@ -30,7 +32,7 @@ export async function searchFrameworkSymbols(
   symbolType: string,
   namePattern: string | undefined,
   limit: number,
-): Promise<string> {
+): Promise<CallToolResult> {
   const id = await technologyId(framework);
   const [data, names] = await Promise.all([cachedJson<RenderIndex>(indexCache, `${APPLE_URLS.INDEX}${id}`), technologyNames()]);
   // Apple's own name for the framework, however it was typed
@@ -39,7 +41,7 @@ export async function searchFrameworkSymbols(
   if (indexItems.length === 0) {
     // An Objective-C-only framework's, or a web service's (`data`), index has no Swift tree
     const availableLanguages = Object.keys(data.interfaceLanguages ?? {});
-    return `${name}'s index has no Swift pages. Its languages: ${availableLanguages.join(', ')}`;
+    return searchAnswer(`${name}'s index has no Swift pages. Its languages: ${availableLanguages.join(', ')}`, 0);
   }
 
   const found = new Map<string | undefined, RenderIndexNode>();
@@ -70,7 +72,7 @@ export async function searchFrameworkSymbols(
     }
   }
 
-  return result;
+  return searchAnswer(result, found.size);
 }
 
 function formatSymbolItem(item: RenderIndexNode): string {

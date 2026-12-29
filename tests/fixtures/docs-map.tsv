@@ -6,3 +6,5 @@ https://developer.apple.com/documentation/swiftui/view/fullscreencover(item:ondi
 https://developer.apple.com/documentation/storekit/requestreviewaction	RequestReviewAction	struct	StoreKit		StoreKit › AppStore	storekit		swiftui, uikit
 https://developer.apple.com/documentation/webkit/webpage/load(_:)-32ngj	func load(URLRequest) -> some AsyncSequence	method	WebKit		WebKit › WebPage	webkit		
 https://developer.apple.com/design/human-interface-guidelines/tab-bars	Tab bars	article	Human Interface Guidelines		Components › Navigation	human-interface-guidelines		
+https://developer.apple.com/documentation/swiftui/scrollview	ScrollView	struct	SwiftUI		SwiftUI › Scroll views	swiftui		
+https://developer.apple.com/documentation/uikit/uiwebview/scrollview	var scrollView: UIScrollView	property	UIKit		UIKit › UIWebView	uikit	deprecated	

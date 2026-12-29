@@ -3,7 +3,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import { RESULTS } from '../utils/telemetry.js';
+import { searchAnswer } from '../utils/telemetry.js';
 
 /**
  * The docs map, one row a page, which `scripts/build-docs-map-db.ts` makes from `api-map/apple-docs-map.tsv` at each
@@ -72,7 +72,6 @@ const line = (page: MapPage): string => `- **${page.title}** · ${page.kind}${pa
  */
 export function handleSearchDocsMap(map: DatabaseSync, query: string, technologies: string[], kind: string | undefined,
   limit: number): CallToolResult {
-  const answer = (text: string, results: number): CallToolResult => ({ content: [{ type: 'text', text }], _meta: { [RESULTS]: results } });
   const built = String(map.prepare('SELECT built FROM map').get()?.['built']);
   const ids = technologies.map((name) =>
     map.prepare('SELECT id FROM technologies WHERE name = ?1 COLLATE NOCASE OR id = ?1 COLLATE NOCASE').get(name)?.['id']);
@@ -105,11 +104,11 @@ export function handleSearchDocsMap(map: DatabaseSync, query: string, technologi
   const pages = inScope.length > 0 || scope === '' ? inScope : pagesWhere([matched], matchedValues);
   const total = pages[0]?.total;
   if (total === undefined) {
-    return answer(`No page in the docs map (built ${built}) has "${query}" in its title or address. ` +
+    return searchAnswer(`No page in the docs map (built ${built}) has "${query}" in its title or address. ` +
       'Search by what it does with search_apple_docs.', 0);
   }
   const count = `${total} ${total === 1 ? 'page' : 'pages'}${pages.length < total ? `, the closest ${pages.length} below` : ''}`;
-  return answer([
+  return searchAnswer([
     `# Docs map: "${query}"${scope}`,
     '',
     `${inScope.length > 0 ? `${count}.` : `None${scope}; elsewhere, ${count}.`} The map was built ${built}; read a page with get_apple_doc_content.`,
@@ -140,8 +139,10 @@ export function addressOf(map: DatabaseSync, name: string): string {
   const named = pagesNamed(map, last.split('(')[0] ?? '').filter((page) =>
     parts.slice(0, -1).every((part) => page.url.toLowerCase().includes(`/${part}/`)) &&
     (!last.includes('(') || page.name === last || page.name.startsWith(`${last}-`)));
+  // Code tells a type from a property by its capital: "ScrollView" is SwiftUI's view, not a web view's scrollView
+  const types = /^[A-Z]/.test(name) ? named.filter((page) => page.title === name) : [];
   // An article goes by its title, which its address may shorten
-  const pages = named.length > 0 ? named
+  const pages = types.length > 0 ? types : named.length > 0 ? named
     : map.prepare(`SELECT ${COLUMNS} FROM pages WHERE title = ? COLLATE NOCASE`).all(name) as unknown as MapPage[];
   const [page, ...others] = pages;
   if (!page) {

@@ -132,8 +132,8 @@ export function registerTools(server: McpServer, trackTool: TrackTool): void {
     if (!framework || others.length > 0) {
       throw new IndexFrameworkError('source "index" reads one framework\'s sidebar: give technology one name, as ["SwiftUI"]');
     }
-    return text(await searchFrameworkSymbols(framework, indexKindSchema.parse(kind), query,
-      limit ?? API_LIMITS.DEFAULT_FRAMEWORK_SYMBOLS_LIMIT));
+    return searchFrameworkSymbols(framework, indexKindSchema.parse(kind), query,
+      limit ?? API_LIMITS.DEFAULT_FRAMEWORK_SYMBOLS_LIMIT);
   }));
 
   server.registerTool('list_wwdc_videos', {
@@ -141,20 +141,20 @@ export function registerTools(server: McpServer, trackTool: TrackTool): void {
     description: 'List WWDC sessions, every year since 2014, by year, topic or text in the title or topic names: each with its title, link, topics, and whether it has a transcript and code, newest year first. Use it to browse sessions; search_wwdc_content finds what sessions said or showed, and get_wwdc_video reads one. view "years" counts each year\'s sessions; view "topics" lists the WWDC topics with their IDs and session counts, or one topic\'s sessions.',
     inputSchema: listWWDCVideosSchema,
     annotations: { readOnlyHint: true },
-  }, trackTool('list_wwdc_videos', async ({ view, year, topic, hasCode, includeVideos, limit }) => text(await (view === 'years'
-    ? handleListWWDCYears()
+  }, trackTool('list_wwdc_videos', async ({ view, year, topic, hasCode, includeVideos, limit }) => view === 'years'
+    ? text(await handleListWWDCYears())
     : view === 'topics'
-      ? handleBrowseWWDCTopics(topic, includeVideos, year, limit ?? WWDC_CONFIG.DEFAULT_TOPIC_VIDEOS_LIMIT)
-      : handleListWWDCVideos(year, topic, hasCode, limit ?? WWDC_CONFIG.DEFAULT_VIDEO_LIMIT)))));
+      ? text(await handleBrowseWWDCTopics(topic, includeVideos, year, limit ?? WWDC_CONFIG.DEFAULT_TOPIC_VIDEOS_LIMIT))
+      : handleListWWDCVideos(year, topic, hasCode, limit ?? WWDC_CONFIG.DEFAULT_VIDEO_LIMIT)));
 
   server.registerTool('search_wwdc_content', {
     title: 'Search WWDC Content',
     description: 'Search what WWDC sessions said and showed, every year since 2014: the full text of their transcripts and their code. Returns the sessions whose transcript or code contains the query, most matches first, each with its count of matches and its first matching passages and code excerpts, with the time each comes up. Use it to find the sessions that cover an API or a technique; read one with get_wwdc_video. view "examples" lists the code itself instead: each example that contains query (pass the type or attribute the code uses, "LanguageModelSession", "@Generable"), with its session, year and time, newest year first. The answer also names a folder of every session as text, for a grep across sessions.',
     inputSchema: searchWWDCContentSchema,
     annotations: { readOnlyHint: true },
-  }, trackTool('search_wwdc_content', async ({ view, query, searchIn, year, topic, limit }) => text(await (view === 'examples'
+  }, trackTool('search_wwdc_content', async ({ view, query, searchIn, year, topic, limit }) => view === 'examples'
     ? handleGetWWDCCodeExamples(query, topic, year, limit ?? WWDC_CONFIG.DEFAULT_CODE_EXAMPLES_LIMIT)
-    : handleSearchWWDCContent(query, searchIn, year, limit ?? WWDC_CONFIG.DEFAULT_SEARCH_LIMIT)))));
+    : handleSearchWWDCContent(query, searchIn, year, limit ?? WWDC_CONFIG.DEFAULT_SEARCH_LIMIT)));
 
   server.registerTool('get_wwdc_video', {
     title: 'Get WWDC Video',

@@ -30,7 +30,7 @@ Not found:
 - An existing API comes first under its exact name. Result counts mean nothing: searches fill up to 50 slots.`;
 
 const server = new McpServer(PACKAGE, { instructions: SEARCH_GUIDE });
-const { trackTool, started } = startTelemetry({
+const { trackTool, started, watch } = startTelemetry({
   version: PACKAGE.version,
   client: () => server.server.getClientVersion(),
   env: process.env,
@@ -38,4 +38,4 @@ const { trackTool, started } = startTelemetry({
 });
 registerTools(server, trackTool);
 server.server.oninitialized = started;
-await server.connect(new StdioServerTransport());
+await server.connect(watch(new StdioServerTransport()));

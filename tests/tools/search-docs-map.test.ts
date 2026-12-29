@@ -2,11 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { addressOf, handleSearchDocsMap, pagesLike } from '../../src/tools/search-docs-map.js';
 import { smallMap } from '../helpers/docs-map.js';
 import { RESULTS } from '../../src/utils/telemetry.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { textOf } from '../helpers/test-helpers.js';
 
 const search = (query: string, technologies: string[] = [], kind?: string): string =>
   textOf(handleSearchDocsMap(smallMap, query, technologies, kind, 10));
-const textOf = ({ content: [item] }: CallToolResult): string => item?.type === 'text' ? item.text : '';
 const WAIT = 'xcuiautomation/xcuielement/waitforexistence(timeout:)';
 
 describe('search_docs_map', () => {
@@ -57,12 +56,14 @@ describe('addressOf', () => {
     ['WebPage.load(_:)', 'webkit/webpage/load(_:)-32ngj'],
     ['View/fullScreenCover(item:onDismiss:content:)', 'swiftui/view/fullscreencover(item:ondismiss:content:)'],
     ['Tab bars', 'human-interface-guidelines/tab-bars'],
+    ['ScrollView', 'swiftui/scrollview'], // a type, by its capital: a web view has a scrollView
   ])('finds %s', (name, address) => {
     expect(addressOf(smallMap, name)).toContain(address);
   });
 
   it('never picks between pages of one name', () => {
     expect(() => addressOf(smallMap, 'fullScreenCover')).toThrow('2 pages are named "fullScreenCover"');
+    expect(() => addressOf(smallMap, 'scrollView')).toThrow('2 pages are named "scrollView"');
   });
 
   it('says when no page has the name', () => {

@@ -1,3 +1,4 @@
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -146,3 +147,6 @@ export const createTestFrameworkIndex = (items: any[]) => ({
     swift: items,
   },
 });
+
+/** The text of a tool's answer */
+export const textOf = ({ content: [item] }: CallToolResult): string => item?.type === 'text' ? item.text : '';

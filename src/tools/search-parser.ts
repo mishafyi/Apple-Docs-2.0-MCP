@@ -1,4 +1,4 @@
-import { RESULTS } from '../utils/telemetry.js';
+import { searchAnswer } from '../utils/telemetry.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
 import type { SearchDocument } from '../types/captured/search-document.js';
@@ -102,5 +102,5 @@ export function parseSearchResults(
     .filter(result => result.wwdc === undefined || sessions.includes(result))
     .slice(0, API_LIMITS.MAX_SEARCH_RESULTS);
 
-  return { content: [{ type: 'text', text: formatSearchResults(results, query, filterType, searchUrl) }], _meta: { [RESULTS]: results.length } };
+  return searchAnswer(formatSearchResults(results, query, filterType, searchUrl), results.length);
 }

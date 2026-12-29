@@ -1,6 +1,9 @@
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+
 import type { GlobalMetadata, TranscriptData, WWDCVideo, YearIndex } from '../../types/wwdc.js';
 import { sessionTextFolder } from './text-export.js';
 import { WWDC_CONFIG } from '../../utils/constants.js';
+import { searchAnswer } from '../../utils/telemetry.js';
 import {
   loadGlobalMetadata,
   loadTopicIndex,
@@ -30,7 +33,7 @@ export async function handleListWWDCVideos(
   topic: string | undefined,
   hasCode: boolean | undefined,
   limit: number,
-): Promise<string> {
+): Promise<CallToolResult> {
   const metadata = await loadGlobalMetadata();
   // A topic the bundled data lists, by ID or name ("swift", "Swift"); other text is a word to find
   const topicId = namedTopic(metadata, topic)?.id;
@@ -43,7 +46,7 @@ export async function handleListWWDCVideos(
     (!topic || topicId || entry.topics.some((name) => name.toLowerCase().includes(topicLower)) ||
       entry.title.toLowerCase().includes(topicLower)) &&
     (hasCode === undefined || entry.hasCode === hasCode));
-  return formatVideoList(found.slice(0, limit), found.length, year, topic, hasCode);
+  return searchAnswer(formatVideoList(found.slice(0, limit), found.length, year, topic, hasCode), found.length);
 }
 
 export async function handleSearchWWDCContent(
@@ -51,7 +54,7 @@ export async function handleSearchWWDCContent(
   searchIn: 'transcript' | 'code' | 'both' = 'both',
   year?: string,
   limit: number = 20,
-): Promise<string> {
+): Promise<CallToolResult> {
   const metadata = await loadGlobalMetadata();
   const matchesQuery = matcherOf(query);
   const results: Array<{
@@ -114,7 +117,7 @@ export async function handleSearchWWDCContent(
   results.sort((a, b) => b.count - a.count);
 
   const texts = sessionTextsLine(await sessionTextFolder());
-  return `${formatSearchResults(results.slice(0, limit), results.length, query, searchIn)}\n\n${texts}`;
+  return searchAnswer(`${formatSearchResults(results.slice(0, limit), results.length, query, searchIn)}\n\n${texts}`, results.length);
 }
 
 /** Where every session waits as text, for a search the tools can't make */
@@ -139,7 +142,7 @@ export async function handleGetWWDCCodeExamples(
   topic?: string,
   year?: string,
   limit: number = 30,
-): Promise<string> {
+): Promise<CallToolResult> {
   const metadata = await loadGlobalMetadata();
   const codeExamples: Array<{
     code: string;
@@ -204,7 +207,7 @@ export async function handleGetWWDCCodeExamples(
   }
 
   const texts = sessionTextsLine(await sessionTextFolder());
-  return `${formatCodeExamples(codeExamples.slice(0, limit), codeExamples.length, framework, topic, year)}\n\n${texts}`;
+  return searchAnswer(`${formatCodeExamples(codeExamples.slice(0, limit), codeExamples.length, framework, topic, year)}\n\n${texts}`, codeExamples.length);
 }
 
 /** Whether a text holds one of the query's alternatives, in any case: "BarMark|LineMark" is either, "a || b" is code */

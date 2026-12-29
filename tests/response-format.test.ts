@@ -30,7 +30,7 @@ vi.mock('../src/tools/list-technologies.js', () => ({
 }));
 
 vi.mock('../src/tools/search-framework-symbols.js', () => ({
-  searchFrameworkSymbols: vi.fn().mockResolvedValue('Mock framework symbols')
+  searchFrameworkSymbols: vi.fn().mockResolvedValue({ content: [{ type: 'text', text: 'Mock framework symbols' }] })
 }));
 
 vi.mock('../src/tools/get-related-apis.js', () => ({

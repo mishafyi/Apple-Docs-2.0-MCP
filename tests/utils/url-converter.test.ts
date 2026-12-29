@@ -32,6 +32,12 @@ describe('URL Converter', () => {
       expect(convertToJsonApiUrl(webUrl)).toBe(expected);
     });
 
+    it('should return null for a page of the documentation archive, which has no JSON', () => {
+      const webUrl = 'https://developer.apple.com/library/archive/documentation/Xcode/Reference/xcode_ref-Asset_Catalog_Format/ImageSetType.html';
+
+      expect(convertToJsonApiUrl(webUrl)).toBeNull();
+    });
+
     it('should return null if not recognized format', () => {
       const webUrl = 'https://developer.apple.com/news/some-article';
       

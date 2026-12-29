@@ -15,9 +15,8 @@ import { httpClient, RequestFailedError } from '../utils/http-client.js';
 const searchLimiter = new Bottleneck({
   maxConcurrent: 1,
   minTime: RATE_LIMIT.SEARCH_SPACING_MS,
-  // One more would wait past the 60 s most clients give a call, and answer nobody
-  // Bottleneck turns a job away once this many wait besides the next one to run
-  highWater: RATE_LIMIT.MAX_WAITING_SEARCHES - 1,
+  // One more could wait past the 60 s most clients give a call, and answer nobody
+  highWater: RATE_LIMIT.MAX_WAITING_SEARCHES,
   strategy: Bottleneck.strategy.OVERFLOW,
 });
 
