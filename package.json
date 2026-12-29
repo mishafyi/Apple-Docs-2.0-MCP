@@ -1,6 +1,6 @@
 {
   "name": "apple-docs-2.0-mcp",
-  "version": "3.2.1",
+  "version": "3.2.2",
   "description": "MCP server for Apple Developer Documentation: API reference, Human Interface Guidelines, App Store Connect Help, sample code and 1,700 WWDC sessions with transcripts and code. A fork of Apple Docs MCP.",
   "keywords": [
     "apple",
@@ -69,7 +69,7 @@
     "header-generator": "^2.1.88",
     "jsdom": "^30.1.2",
     "lru-cache": "^11.5.3",
-    "minimatch": "^10.2.6",
+    "minimatch": "^11.0.31",
     "p-retry": "^8.0.1",
     "turndown": "^7.2.4",
     "turndown-plugin-gfm": "^1.0.2",
