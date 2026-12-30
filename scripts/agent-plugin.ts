@@ -1,5 +1,5 @@
 // Writes what the plugin stores of coding agents read: agent-plugin/ (Claude, Grok Build, Antigravity), and at the root
-// .claude-plugin/marketplace.json (Claude Code) and gemini-extension.json (Gemini CLI), and the version into server.json (MCP Registry). `npm version` runs it; after a change to the skill, the logo or the lines below: node scripts/agent-plugin.ts
+// .claude-plugin/marketplace.json (Claude Code) and gemini-extension.json (Gemini CLI), the version and the description into server.json (MCP Registry). `npm version` runs it; after a change to the skill, the logo or the lines below: node scripts/agent-plugin.ts
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,6 @@ export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const NAME = 'apple-docs-2-0';
 // Antigravity puts both names before each tool's, 64 characters in all
 const SERVER = 'docs';
-const DESCRIPTION = "Apple's developer documentation, Human Interface Guidelines, App Review Guidelines and 1,700 WWDC sessions with their code, so your agent looks an API up first.";
 const PROMPTS = [
   'Check every Apple API in this file: does it exist, and since which iOS version?',
   "How do I add haptic feedback in SwiftUI? Show Apple's own code",
@@ -17,11 +16,11 @@ const PROMPTS = [
 ];
 const REPOSITORY = 'https://github.com/mishafyi/Apple-Docs-2.0-MCP';
 
-const { name: npmPackage, version, license, keywords } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
-  name: string; version: string; license: string; keywords: string[];
+const { name: npmPackage, version, description, license, keywords } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
+  name: string; version: string; description: string; license: string; keywords: string[];
 };
 const about = {
-  name: NAME, displayName: 'Apple Docs 2.0', version, description: DESCRIPTION, author: { name: 'MishaFYI', url: 'https://github.com/mishafyi' },
+  name: NAME, displayName: 'Apple Docs 2.0', version, description, author: { name: 'MishaFYI', url: 'https://github.com/mishafyi' },
   homepage: REPOSITORY, repository: REPOSITORY, license, keywords,
 };
 const registered = JSON.parse(readFileSync(join(ROOT, 'server.json'), 'utf8')) as { packages: object[] };
@@ -31,7 +30,7 @@ const server = (spec: string): object => ({ mcpServers: { [SERVER]: { command: '
 export const FILES: Readonly<Record<string, object>> = {
   // For `/plugin install apple-docs-2-0 --marketplace mishafyi/Apple-Docs-2.0-MCP` in Claude Code
   '.claude-plugin/marketplace.json': {
-    name: 'apple-docs-2-0-mcp', owner: { name: 'MishaFYI' }, description: DESCRIPTION, plugins: [{ name: NAME, source: './agent-plugin', description: DESCRIPTION }],
+    name: 'apple-docs-2-0-mcp', owner: { name: 'MishaFYI' }, description, plugins: [{ name: NAME, source: './agent-plugin', description }],
   },
   'agent-plugin/.claude-plugin/plugin.json': { ...about, mcpServers: './mcp_config.json' },
   'agent-plugin/.antigravity-plugin/plugin.json': {
@@ -39,8 +38,8 @@ export const FILES: Readonly<Record<string, object>> = {
   },
   // Antigravity's name for it, which Claude's and Grok's manifest above points to. Claude's directory takes only an exact version
   'agent-plugin/mcp_config.json': server(`${npmPackage}@${version}`),
-  'gemini-extension.json': { name: NAME, version, description: DESCRIPTION, ...server(npmPackage) },
-  'server.json': { ...registered, version, packages: registered.packages.map((entry) => ({ ...entry, version })) },
+  'gemini-extension.json': { name: NAME, version, description, ...server(npmPackage) },
+  'server.json': { ...registered, version, description, packages: registered.packages.map((entry) => ({ ...entry, version })) },
 };
 
 /** What it copies as it is, from and to */

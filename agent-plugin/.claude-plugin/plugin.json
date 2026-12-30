@@ -2,7 +2,7 @@
   "name": "apple-docs-2-0",
   "displayName": "Apple Docs 2.0",
   "version": "3.3.1",
-  "description": "Apple's developer documentation, Human Interface Guidelines, App Review Guidelines and 1,700 WWDC sessions with their code, so your agent looks an API up first.",
+  "description": "Your AI agent reads Apple's docs before it writes Swift, then checks its code for outdated APIs",
   "author": {
     "name": "MishaFYI",
     "url": "https://github.com/mishafyi"
