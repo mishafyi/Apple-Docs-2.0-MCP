@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/apple-docs-2.0-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="작성한 Swift가 오래됐는지 묻자 오래된 API 다섯 개와 없는 아이콘 하나를 Apple이 권하는 대체 API와 함께 찾아내는 모습" width="1200" />
+<img src="https://raw.githubusercontent.com/mishafyi/Apple-Docs-2.0-MCP/main/assets/banner.png" alt="작성한 Swift가 오래됐는지 묻자 오래된 API 다섯 개와 없는 아이콘 하나를 Apple이 권하는 대체 API와 함께 찾아내는 모습" width="1200" />
 
 </div>
 

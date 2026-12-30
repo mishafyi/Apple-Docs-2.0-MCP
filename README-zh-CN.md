@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/apple-docs-2.0-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="询问刚写的 Swift 是否过时，智能体找出五个旧 API 和一个不存在的图标，并给出 Apple 建议的替代" width="1200" />
+<img src="https://raw.githubusercontent.com/mishafyi/Apple-Docs-2.0-MCP/main/assets/banner.png" alt="询问刚写的 Swift 是否过时，智能体找出五个旧 API 和一个不存在的图标，并给出 Apple 建议的替代" width="1200" />
 
 </div>
 
