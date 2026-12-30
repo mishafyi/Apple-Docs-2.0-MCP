@@ -22,7 +22,8 @@ const SEARCH_GUIDE = `Use these tools whenever code calls an Apple framework or 
 2. A need you can describe, before hand-rolling it: search_apple_docs, type "documentation", with the UI framework's name ("SwiftUI haptic feedback"; without it, older UIKit and Foundation APIs lead). Confirm the family with search_docs_map, source "index" (\`*feedback*\`).
 3. Code: search_wwdc_content, view "examples", with a type the code contains (\`@Generable\`, or \`BarMark|LineMark\` for either), then get_wwdc_video (includeTranscript: false). Projects: search_apple_docs, type "sample".
 4. Bugs: search the API's name with what it should do ("SwiftData CloudKit sync requirements"), then read the first member or article: its Important notes hold the rules. Deprecated: view "similar" leads with the replacement.
-5. Design: type "design" with the HIG's own noun ("progress indicators"). One review guideline: "/app-store/review/guidelines/#2.3.7".
+5. Design: type "design" with the HIG's own noun ("progress indicators"). One review guideline: "/app-store/review/guidelines/#2.3.7". An icon: search_docs_map, source "symbols".
+6. Before you finish: check_swift on the Swift files you changed.
 
 Not found:
 - 0 results: describe the behavior in Apple's words. One fuzzy hit for a guessed name: follow it ("ProgressRing" leads to ProgressView).

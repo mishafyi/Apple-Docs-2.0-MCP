@@ -1,0 +1,32 @@
+url	title	kind	technology	group	tree	technology_id	marks	listed_in
+https://developer.apple.com/documentation/swiftui/view/foregroundcolor(_:)	func foregroundColor(Color?) -> some View	method	SwiftUI	Appearance modifiers	SwiftUI › View fundamentals › View › Deprecated modifiers	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/text/foregroundcolor(_:)	func foregroundColor(Color?) -> Text	method	SwiftUI	Styling the view’s text	SwiftUI › Text input and output › Text	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/view/cornerradius(_:antialiased:)	func cornerRadius(CGFloat, antialiased: Bool) -> some View	method	SwiftUI	Graphics and rendering modifiers	SwiftUI › View fundamentals › View › Deprecated modifiers	swiftui	deprecated	
+https://developer.apple.com/documentation/quartzcore/calayer/cornerradius	var cornerRadius: CGFloat	property	Core Animation	Modifying the layer’s appearance	Core Animation › CALayer	quartzcore		
+https://developer.apple.com/documentation/swiftui/view/onchange(of:initial:_:)	func onChange(of:initial:_:)	method	SwiftUI	Responding to data changes	SwiftUI › Model data	swiftui		
+https://developer.apple.com/documentation/swiftui/view/onchange(of:perform:)	func onChange<V>(of: V, perform: (V) -> Void) -> some View	method	SwiftUI	Input and events modifiers	SwiftUI › View fundamentals › View › Deprecated modifiers	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/navigationview	NavigationView	struct	SwiftUI	Presenting views in columns	SwiftUI › Navigation	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/navigationstack	NavigationStack	struct	SwiftUI	Stacking views in one column	SwiftUI › Navigation	swiftui		
+https://developer.apple.com/documentation/swiftui/environmentvalues/presentationmode	var presentationMode: Binding<PresentationMode>	property	SwiftUI	Deprecated properties	SwiftUI › Environment values › EnvironmentValues › Deprecated symbols	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/environmentvalues/dismiss	var dismiss: DismissAction	property	SwiftUI	Closing windows	SwiftUI › Windows	swiftui		
+https://developer.apple.com/documentation/uikit/uiapplication/keywindow	var keyWindow: UIWindow?	property	UIKit	Deprecated properties	UIKit › App and environment › UIApplication › Deprecated symbols	uikit	deprecated	
+https://developer.apple.com/documentation/uikit/uiwindowscene/keywindow	var keyWindow: UIWindow?	property	UIKit	Getting the active windows	UIKit › App and environment › Scenes › UIWindowScene	uikit		
+https://developer.apple.com/documentation/uikit/uiscreen/main	class var main: UIScreen	property	UIKit	Deprecated properties	UIKit › Windows and screens › UIScreen › Deprecated symbols	uikit	deprecated	
+https://developer.apple.com/documentation/uikit/uimenusystem/main	class var main: UIMenuSystem	property	UIKit	Getting a menu system	UIKit › Menus and shortcuts › UIMenuSystem	uikit		
+https://developer.apple.com/documentation/swiftui/section/init(header:content:)	init(header: Parent, content: () -> Content)	init	SwiftUI	Deprecated	SwiftUI › View groupings › Section	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/section/init(content:header:)	init(content:header:)	init	SwiftUI	Adding headers and footers	SwiftUI › View groupings › Section	swiftui		
+https://developer.apple.com/documentation/swiftui/section/init(content:)	init(content:)	init	SwiftUI	Creating a section	SwiftUI › View groupings › Section	swiftui		
+https://developer.apple.com/documentation/swiftui/section	Section	struct	SwiftUI	Organizing views into sections	SwiftUI › View groupings	swiftui		widgetkit
+https://developer.apple.com/documentation/swiftui/view/bold(_:)	func bold(Bool) -> some View	method	SwiftUI	Text style	SwiftUI › View fundamentals › View › Text and symbol modifiers	swiftui		
+https://developer.apple.com/documentation/swiftui/text/bold()	func bold() -> Text	method	SwiftUI	Styling the view’s text	SwiftUI › Text input and output › Text	swiftui		
+https://developer.apple.com/documentation/swiftui/text	Text	struct	SwiftUI	Displaying text	SwiftUI › Text input and output	swiftui		widgetkit
+https://developer.apple.com/documentation/appkit/nsview/lockfocus()	func lockFocus()	method	AppKit	Deprecated methods	AppKit › Views and Controls › NSView › Deprecated symbols	appkit	deprecated	
+https://developer.apple.com/documentation/appkit/nsimage/lockfocus()	func lockFocus()	method	AppKit	Deprecated instance methods	AppKit › Images and PDF › NSImage › Deprecated symbols	appkit	deprecated	
+https://developer.apple.com/documentation/foundation/process/launch()	func launch()	method	Foundation	Deprecated	Foundation › Processes and Threads › Process	foundation	deprecated	
+https://developer.apple.com/documentation/storekittest/sktestsession	SKTestSession	class	StoreKit Test	StoreKit transaction testing	StoreKit Test	storekittest		
+https://developer.apple.com/documentation/storekittest/sktestsession/buyproduct(productidentifier:)	func buyProduct(productIdentifier: String) throws	method	StoreKit Test	Testing externally performed transactions	StoreKit Test › SKTestSession	storekittest	deprecated	
+https://developer.apple.com/documentation/swiftui/toolbaritemplacement/navigationbartrailing	static let navigationBarTrailing: ToolbarItemPlacement	property	SwiftUI	Deprecated	SwiftUI › Toolbars › ToolbarItemPlacement	swiftui	deprecated	
+https://developer.apple.com/documentation/swiftui/view/mask(alignment:_:)	func mask<Mask>(alignment: Alignment, () -> Mask) -> some View	method	SwiftUI	Masks and clipping	SwiftUI › View fundamentals › View › Graphics and rendering modifiers	swiftui		
+https://developer.apple.com/documentation/swiftui/view/mask(_:)	func mask<Mask>(Mask) -> some View	method	SwiftUI	Graphics and rendering modifiers	SwiftUI › View fundamentals › View › Deprecated modifiers	swiftui	deprecated	
+https://developer.apple.com/documentation/uikit/uisearchdisplaycontroller/setactive(_:animated:)	func setActive(Bool, animated: Bool)	method	UIKit	Displaying the search Interface	UIKit › Deprecated symbols › UISearchDisplayController	uikit	deprecated	
+https://developer.apple.com/documentation/webkit/domxpathresult/numbervalue	var numberValue: Double	property	WebKit	Instance Properties	WebKit › WebKit for AppKit and UIKit › Deprecated Symbols › Document Object Models API (Legacy) › DOMXPathResult	webkit	deprecated	

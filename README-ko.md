@@ -40,8 +40,10 @@ Apple 문서에서 NavigationStack을 찾고, 그것을 쓰는 WWDC 코드를 �
 
 - **어떤 페이지든 읽기**: 주소로도 이름만으로도, 한 번에 최대 40개. 선언, 모든 멤버, 코드, 지원 버전까지
 - **계획이나 변경 사항 확인**: 어떤 API가 존재하고, 어느 OS부터 쓸 수 있으며, 무엇이 지원 중단되고 무엇으로 대체되는지
+- **Xcode가 알려 주지 않는 문제 찾기**: 작성한 Swift 속의 오래된 API와 Apple이 권하는 대체 API, 표시되지 않는 아이콘 이름
 - **developer.apple.com과 같은 검색**: 전체 또는 문서, 디자인 가이드라인, 샘플, 도움말, 비디오만
 - **338,875개 페이지를 이름으로 찾기**(오프라인): API, 문서, 샘플, Info.plist 키, 웹 서비스 엔드포인트
+- **SF Symbols를 뜻으로 찾기**(오프라인): 8,721개, 쓸 수 있는 iOS 버전과 예전 이름, Apple의 사용 제한까지
 - **WWDC 2014–2026 인용**(오프라인): 1,416개 세션의 자막과 715개 세션의 코드, 모두 영상 속 시각 표시
 - **Apple 카탈로그 둘러보기**: 프레임워크, 샘플 프로젝트, 릴리스 노트, 기술 개요
 
@@ -89,7 +91,8 @@ agy mcp add apple-docs -- npx -y apple-docs-2.0-mcp        # Antigravity
 |---|---|
 | `search_apple_docs` | developer.apple.com 검색. `type`으로 `documentation`, `design`, `sample`, `help`, `video` 중 하나만 |
 | `get_apple_doc_content` | 주소나 이름으로 페이지 읽기. `view`로 일부만: `related`, `similar`, `references`, `availability` |
-| `search_docs_map` | 이름이나 그 일부로 페이지 찾기(오프라인). `source: "index"`는 한 프레임워크의 사이드바를 실시간 검색 |
+| `search_docs_map` | 이름이나 그 일부로 페이지 찾기(오프라인). `source: "index"`는 한 프레임워크의 사이드바를 실시간 검색, `"symbols"`는 SF Symbols 검색 |
+| `check_swift` | Swift 파일이나 폴더에서 지원 중단된 API와, 없거나 너무 새로운 SF Symbols 찾기 |
 | `list_technologies` | 카탈로그 나열: `technologies`, `samples`, `updates`, `overviews` |
 | `list_wwdc_videos` | WWDC 세션을 연도, 주제, 제목으로 나열 |
 | `search_wwdc_content` | 자막과 코드 검색. `BarMark\|LineMark`는 둘 중 하나가 있는 것 |

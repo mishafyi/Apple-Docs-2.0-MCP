@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "apple-docs-2-0",
   "displayName": "Apple Docs 2.0",
-  "version": "3.2.2",
+  "version": "3.3.0",
   "description": "Apple's developer documentation, Human Interface Guidelines, App Review Guidelines and 1,700 WWDC sessions with their code, so your agent looks an API up first.",
   "author": {
     "name": "MishaFYI",

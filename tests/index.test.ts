@@ -44,7 +44,7 @@ describe('the server', () => {
     const { tools } = await client.listTools();
 
     expect(tools.map(tool => tool.name).sort()).toEqual([
-      'get_apple_doc_content', 'get_wwdc_video', 'list_technologies', 'list_wwdc_videos', 'search_apple_docs',
+      'check_swift', 'get_apple_doc_content', 'get_wwdc_video', 'list_technologies', 'list_wwdc_videos', 'search_apple_docs',
       'search_docs_map', 'search_wwdc_content',
     ]);
     for (const tool of tools) {

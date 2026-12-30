@@ -40,8 +40,10 @@ claude mcp add apple-docs -- npx -y apple-docs-2.0-mcp
 
 - **读取任意页面**，用地址或只用名称，一次最多 40 个：声明、全部成员、代码、可用版本
 - **检查计划或代码改动**：哪些 API 存在、从哪个系统版本开始支持、哪些已弃用以及用什么替代
+- **找出 Xcode 不提醒的问题**：所写 Swift 代码中的过时 API 及 Apple 建议的替代，还有不会显示的图标名称
 - **像 developer.apple.com 一样搜索**，可搜全部，也可只搜文档、设计规范、示例、帮助或视频
 - **按名称查找 338,875 个页面**（离线）：API、文章、示例、Info.plist 键、Web 服务端点
+- **按含义查找 SF Symbols**（离线）：8,721 个，附可用的 iOS 版本、旧名称和 Apple 的使用限制
 - **引用 WWDC 2014–2026**（离线）：1,416 场讲座的文字稿和 715 场的代码，均标有视频时间
 - **浏览 Apple 的目录**：框架、示例项目、发布说明和技术概览
 
@@ -89,7 +91,8 @@ agy mcp add apple-docs -- npx -y apple-docs-2.0-mcp        # Antigravity
 |---|---|
 | `search_apple_docs` | 搜索 developer.apple.com。`type` 可限定为 `documentation`、`design`、`sample`、`help` 或 `video` |
 | `get_apple_doc_content` | 按地址或名称读取页面。`view` 只取其中一部分：`related`、`similar`、`references` 或 `availability` |
-| `search_docs_map` | 按名称或部分名称查找页面（离线）。`source: "index"` 实时搜索某个框架的侧边栏 |
+| `search_docs_map` | 按名称或部分名称查找页面（离线）。`source: "index"` 实时搜索某个框架的侧边栏，`"symbols"` 搜索 SF Symbols |
+| `check_swift` | 检查 Swift 文件或文件夹中的弃用 API，以及不存在或过新的 SF Symbols |
 | `list_technologies` | 列出目录：`technologies`、`samples`、`updates` 或 `overviews` |
 | `list_wwdc_videos` | 按年份、主题或标题列出 WWDC 讲座 |
 | `search_wwdc_content` | 搜索文字稿和代码。`BarMark\|LineMark` 匹配任意一个 |

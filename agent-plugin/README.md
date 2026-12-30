@@ -2,7 +2,8 @@
 
 Your agent looks things up in Apple's own documentation instead of guessing: the API reference with full signatures and OS
 versions, the Human Interface Guidelines, the App Review Guidelines, App Store Connect Help, sample code, and 1,700 WWDC sessions
-from 2014 to 2026 with transcripts and code. It needs no API key and no Apple account.
+from 2014 to 2026 with transcripts and code. It checks the Swift it wrote for outdated APIs and wrong icon names, which Xcode keeps
+quiet about. It needs no API key and no Apple account.
 
 The skill in this plugin tells your agent which search fits which need, and how to tell that Apple has nothing for it.
 

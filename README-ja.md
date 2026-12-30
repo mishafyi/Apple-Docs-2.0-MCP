@@ -40,8 +40,10 @@ Apple のドキュメントで NavigationStack を調べて、それを使って
 
 - **どのページも読める**: アドレスでも名前だけでも、1 回に最大 40 ページ。宣言、すべてのメンバー、コード、対応バージョンまで
 - **計画や差分の確認**: API が存在するか、どの OS から使えるか、何が非推奨で何に置き換わるか
+- **Xcode が黙っている問題を見つける**: 書いた Swift の中の古い API と Apple が勧める置き換え、表示されないアイコン名
 - **developer.apple.com と同じ検索**: 全体、またはドキュメント、デザインガイドライン、サンプル、ヘルプ、ビデオだけ
 - **338,875 ページを名前で検索**（オフライン）: API、記事、サンプル、Info.plist のキー、Web サービスのエンドポイント
+- **SF Symbols を意味で探す**（オフライン）: 8,721 個。使える iOS のバージョン、以前の名前、Apple の使用制限付き
 - **WWDC 2014〜2026 を引用**（オフライン）: 1,416 本の文字起こしと 715 本のコード。すべてビデオ内の時刻付き
 - **Apple のカタログを一覧**: フレームワーク、サンプルプロジェクト、リリースノート、テクノロジー概要
 
@@ -89,7 +91,8 @@ agy mcp add apple-docs -- npx -y apple-docs-2.0-mcp        # Antigravity
 |---|---|
 | `search_apple_docs` | developer.apple.com を検索。`type` で `documentation`、`design`、`sample`、`help`、`video` に絞り込み |
 | `get_apple_doc_content` | アドレスまたは名前でページを読み取り。`view` で一部だけを取得: `related`、`similar`、`references`、`availability` |
-| `search_docs_map` | 名前またはその一部でページを検索（オフライン）。`source: "index"` は 1 つのフレームワークのサイドバーをその場で検索 |
+| `search_docs_map` | 名前またはその一部でページを検索（オフライン）。`source: "index"` は 1 つのフレームワークのサイドバーをその場で検索、`"symbols"` は SF Symbols を検索 |
+| `check_swift` | Swift のファイルやフォルダを調べ、非推奨の API と、存在しない、または新しすぎる SF Symbols を挙げる |
 | `list_technologies` | カタログを一覧: `technologies`、`samples`、`updates`、`overviews` |
 | `list_wwdc_videos` | WWDC セッションを年、トピック、タイトルで一覧 |
 | `search_wwdc_content` | 文字起こしとコードを検索。`BarMark\|LineMark` はどちらかを含むもの |

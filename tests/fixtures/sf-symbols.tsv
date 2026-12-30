@@ -1,0 +1,11 @@
+symbol	ios	macos	watchos	words	older	only_for
+checkmark	13.0	10.15	6.0	done		
+heart	13.0	10.15	6.0	love, medical		
+heart.fill	13.0	10.15	6.0	love, medical		
+heart.circle	13.0	10.15	6.0	love, medical		
+heart.rectangle.fill	15.0	12.0	8.0	love, medical		
+heart.text.square	13.0	10.15	6.0	medical		
+figure.hiking	16.0	13.0	9.0	human, person, sports		
+figure.hiking.circle	17.0	14.0	10.0	human, person, sports		
+arrow.trianglehead.2.clockwise.rotate.90	18.0	15.0	11.0	refresh, sync	arrow.triangle.2.circlepath (iOS 14.0), arrow.2.circlepath (iOS 13.0)	
+faceid	13.0	10.15	6.0	privacy		Apple’s Face ID

@@ -35,6 +35,7 @@ Then ask your agent:
 ```text
 Check the Apple APIs in this plan: do they exist, since which iOS, are any deprecated?
 Look up NavigationStack in Apple's docs, then show me the WWDC code that uses it.
+Is anything in the Swift files you changed outdated? Fix what check_swift finds.
 Does our paywall meet App Review guideline 3.1.2? Read the guideline first.
 ```
 
@@ -42,8 +43,10 @@ Does our paywall meet App Review guideline 3.1.2? Read the guideline first.
 
 - **Read any page** by its address or just its name, up to 40 in a call: declarations, every member, code, availability
 - **Check a plan or a diff**: which APIs exist, since which OS version, what's deprecated and what replaces it
+- **Catch what Xcode keeps quiet about** in the Swift it wrote: outdated APIs with Apple's replacement, and icon names that show nothing
 - **Search as on developer.apple.com**, all of it or only documentation, design guidelines, samples, Help or videos
 - **Look up any of 338,875 pages by name**, offline: APIs, articles, samples, Info.plist keys, web-service endpoints
+- **Pick an SF Symbol** by what it means, offline: 8,721 of them with the iOS that has each, older names and Apple's restrictions
 - **Quote WWDC 2014–2026**, offline: transcripts of 1,416 sessions and code from 715, each with its time in the video
 - **Browse Apple's catalogs**: frameworks, sample projects, release notes and technology overviews
 
@@ -91,7 +94,8 @@ Clients with a configuration file take this:
 |---|---|
 | `search_apple_docs` | Searches developer.apple.com. `type` keeps `documentation`, `design`, `sample`, `help` or `video` |
 | `get_apple_doc_content` | Reads pages by address or name. `view` gives one part: `related`, `similar`, `references` or `availability` |
-| `search_docs_map` | Finds pages by name or part of it, offline. `source: "index"` searches one framework's sidebar live |
+| `search_docs_map` | Finds pages by name or part of it, offline. `source: "index"` searches one framework's sidebar live, `"symbols"` SF Symbols |
+| `check_swift` | Checks Swift files or folders for deprecated APIs and wrong or too new SF Symbols |
 | `list_technologies` | Lists a catalog: `technologies`, `samples`, `updates` or `overviews` |
 | `list_wwdc_videos` | Lists WWDC sessions by year, topic or title |
 | `search_wwdc_content` | Searches transcripts and code. `BarMark\|LineMark` finds either |

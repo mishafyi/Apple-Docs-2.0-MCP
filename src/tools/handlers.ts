@@ -6,12 +6,16 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { TrackTool } from '../utils/telemetry.js';
 
+import { checkSwiftSchema } from '../schemas/check-swift.schema.js';
 import { getAppleDocContentSchema } from '../schemas/doc-content.schema.js';
 import { indexKindSchema, searchDocsMapSchema } from '../schemas/docs-map.schema.js';
 import { searchAppleDocsSchema } from '../schemas/search.schema.js';
 import { listTechnologiesSchema } from '../schemas/technologies.schema.js';
 import { listWWDCVideosSchema, searchWWDCContentSchema, getWWDCVideoSchema } from '../schemas/wwdc.schemas.js';
 import { API_LIMITS, APPLE_URLS, RATE_LIMIT, WWDC_CONFIG } from '../utils/constants.js';
+import { bundledSwiftParser } from '../utils/swift-code.js';
+import { swiftFilesAt } from '../utils/swift-files.js';
+import { checkSwift, readApiPage } from './check-swift.js';
 import { fetchAppleDocJson } from './doc-fetcher.js';
 import { currentAddress } from './page-address.js';
 import { handleFindSimilarApis } from './find-similar-apis.js';
@@ -24,6 +28,7 @@ import { handleListTechnologies } from './list-technologies.js';
 import { handleResolveReferencesBatch } from './resolve-references-batch.js';
 import { searchStream } from './search-api.js';
 import { searchFrameworkSymbols } from './search-framework-symbols.js';
+import { handleSearchSymbols } from './search-symbols.js';
 import { parseSearchResults } from './search-parser.js';
 import {
   handleBrowseWWDCTopics,
@@ -44,6 +49,9 @@ class ViewLanguageError extends Error {}
 
 /** The index source given no framework, or several: it reads one framework's sidebar */
 class IndexFrameworkError extends Error {}
+
+/** A check of nothing, or of files and code at once */
+class SwiftSourceError extends Error {}
 
 export function registerTools(server: McpServer, trackTool: TrackTool): void {
   server.registerTool('search_apple_docs', {
@@ -121,10 +129,13 @@ export function registerTools(server: McpServer, trackTool: TrackTool): void {
 
   server.registerTool('search_docs_map', {
     title: 'Search Docs Map',
-    description: "Find any page of Apple's documentation by its name, at once: API symbols (types, methods, properties, enum cases, macros), articles, samples, web-service endpoints, Info.plist and entitlement keys, Human Interface Guidelines and App Store Connect Help pages. Use it when you know a name or part of one, from code, an error or another page. Returns each match's title, kind, Beta or Deprecated mark, technology, the page it sits under (which tells same-named members apart) and link, shortest titles first; read one with get_apple_doc_content. It matches titles and addresses, so to search by what something does, use search_apple_docs. Pages Apple added after the map's date, given in each answer, are missing: source \"index\" reads one framework's sidebar live and matches a wildcard (\"*View\" structs in SwiftUI, \"*Delegate\" protocols in UIKit), to see a family of APIs or what's newer than the map, without summaries.",
+    description: "Find any page of Apple's documentation by its name, at once: API symbols (types, methods, properties, enum cases, macros), articles, samples, web-service endpoints, Info.plist and entitlement keys, Human Interface Guidelines and App Store Connect Help pages. Use it when you know a name or part of one, from code, an error or another page. Returns each match's title, kind, Beta or Deprecated mark, technology, the page it sits under (which tells same-named members apart) and link, shortest titles first; read one with get_apple_doc_content. It matches titles and addresses, so to search by what something does, use search_apple_docs. Pages Apple added after the map's date, given in each answer, are missing: source \"index\" reads one framework's sidebar live and matches a wildcard (\"*View\" structs in SwiftUI, \"*Delegate\" protocols in UIKit), to see a family of APIs or what's newer than the map, without summaries. Source \"symbols\" finds SF Symbols by name or by what they stand for, each with its variants, the iOS, macOS and watchOS versions that have it, its names on earlier ones, and whether it may only stand for something of Apple's: look a symbol up before writing its name, as a wrong or too new one compiles and shows nothing.",
     inputSchema: searchDocsMapSchema,
     annotations: { readOnlyHint: true },
   }, trackTool('search_docs_map', async ({ source, query, technology, kind, limit }) => {
+    if (source === 'symbols') {
+      return handleSearchSymbols(docsMap(), query, limit ?? API_LIMITS.DEFAULT_SF_SYMBOLS_LIMIT);
+    }
     if (source === 'map') {
       return handleSearchDocsMap(docsMap(), query, technology ?? [], kind, limit ?? API_LIMITS.DEFAULT_DOCS_MAP_LIMIT);
     }
@@ -134,6 +145,19 @@ export function registerTools(server: McpServer, trackTool: TrackTool): void {
     }
     return searchFrameworkSymbols(framework, indexKindSchema.parse(kind), query,
       limit ?? API_LIMITS.DEFAULT_FRAMEWORK_SYMBOLS_LIMIT);
+  }));
+
+  server.registerTool('check_swift', {
+    title: 'Check Swift',
+    description: 'Check Swift code for what the compiler keeps quiet about. It names each API Apple calls deprecated, with what Apple says to use instead: Xcode says nothing about most of SwiftUI\'s (foregroundColor, cornerRadius, NavigationView). And it names the SF Symbols that don\'t exist or are newer than the app\'s first iOS, which compile and show nothing. Run it on the files you wrote or changed before you call the work done. A name that could also be something current is left out, so an empty answer isn\'t a proof.',
+    inputSchema: checkSwiftSchema,
+    annotations: { readOnlyHint: true },
+  }, trackTool('check_swift', async ({ paths, code, ios }) => {
+    if ((paths === undefined) === (code === undefined)) {
+      throw new SwiftSourceError('Give paths or code, one of the two');
+    }
+    const files = paths ? await swiftFilesAt(paths) : [{ path: 'code', code: code ?? '' }];
+    return checkSwift(docsMap(), await bundledSwiftParser(), files, ios, readApiPage);
   }));
 
   server.registerTool('list_wwdc_videos', {

@@ -5,7 +5,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { writeDocsMapDb } from '../../scripts/docs-map-db.js';
 
-const db = path.join(mkdtempSync(path.join(tmpdir(), 'docs-map-')), 'map.sqlite');
-await writeDocsMapDb(fileURLToPath(new URL('../fixtures/docs-map.tsv', import.meta.url)), db);
-/** Nine pages of Apple's documentation as the server's docs map */
-export const smallMap = new DatabaseSync(db, { readOnly: true });
+const fixture = (name: string): string => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+
+/** The pages in a fixture, with ten SF Symbols, as the server's docs map */
+export async function mapOf(pages: string): Promise<DatabaseSync> {
+  const db = path.join(mkdtempSync(path.join(tmpdir(), 'docs-map-')), 'map.sqlite');
+  await writeDocsMapDb(fixture(pages), fixture('sf-symbols.tsv'), db);
+  return new DatabaseSync(db, { readOnly: true });
+}
+
+/** Nine pages of Apple's documentation */
+export const smallMap = await mapOf('docs-map.tsv');

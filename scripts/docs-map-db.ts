@@ -1,4 +1,4 @@
-/** The docs map as the server searches it: SQLite, made from the map `build-docs-map.ts` writes. */
+/** The docs map as the server searches it: SQLite, made from the map `build-docs-map.ts` writes and the symbols of `build-sf-symbols.ts`. */
 import { open, readFile, rm } from 'node:fs/promises';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -7,11 +7,28 @@ export const MAP_COLUMNS = ['url', 'title', 'kind', 'technology', 'group', 'tree
 /** The file beside a map holding the day it was built, YYYY-MM-DD: a file's own date is the day npm installed it */
 export const builtPathOf = (mapPath: string): string => `${mapPath.replace(/\.tsv$/, '')}-built.txt`;
 
-/** A map without the columns this version reads: built by another version of the build script */
+/** The symbols' columns, in the order `build-sf-symbols.ts` writes them */
+export const SYMBOL_COLUMNS = ['symbol', 'ios', 'macos', 'watchos', 'words', 'older', 'only_for'] as const;
+
+/** A file without the columns this version reads: built by another version of its script */
 class MapColumnsError extends Error {}
 
-/** Writes the map at `tsv` to a new SQLite file at `db`; the number of pages in it */
-export async function writeDocsMapDb(tsv: string, db: string): Promise<number> {
+/** Adds the symbols at `tsv` to the map, in their order; the number of them */
+async function addSymbols(map: DatabaseSync, tsv: string): Promise<number> {
+  const [head, ...rows] = (await readFile(tsv, 'utf8')).replace(/\n$/, '').split('\n');
+  if (head !== SYMBOL_COLUMNS.join('\t')) {
+    throw new MapColumnsError(`${tsv} has the columns ${head}; rebuild it with scripts/build-sf-symbols.ts`);
+  }
+  map.exec(`CREATE TABLE symbols (${SYMBOL_COLUMNS.map((column) => `${column} TEXT`).join(', ')});`);
+  const insert = map.prepare(`INSERT INTO symbols VALUES (${SYMBOL_COLUMNS.map(() => '?').join(', ')})`);
+  for (const row of rows) {
+    insert.run(...row.split('\t'));
+  }
+  return rows.length;
+}
+
+/** Writes the map at `tsv` and the symbols at `symbolsTsv` to a new SQLite file at `db`; the number of each in it */
+export async function writeDocsMapDb(tsv: string, symbolsTsv: string, db: string): Promise<{ pages: number; symbols: number }> {
   await rm(db, { force: true });
   const map = new DatabaseSync(db);
   map.exec(`PRAGMA journal_mode = OFF; PRAGMA synchronous = OFF; BEGIN;
@@ -35,7 +52,8 @@ export async function writeDocsMapDb(tsv: string, db: string): Promise<number> {
     CREATE TABLE kinds AS SELECT DISTINCT kind AS name FROM pages ORDER BY kind;
     CREATE TABLE map (built TEXT);`);
   map.prepare('INSERT INTO map VALUES (?)').run((await readFile(builtPathOf(tsv), 'utf8')).trim());
+  const symbols = await addSymbols(map, symbolsTsv);
   map.exec('COMMIT;');
   map.close();
-  return pages;
+  return { pages, symbols };
 }

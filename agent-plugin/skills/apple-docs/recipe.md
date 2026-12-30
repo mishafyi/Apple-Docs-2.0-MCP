@@ -57,6 +57,22 @@ without dates) or its technologies catalog (alphabetical too).
    that have it, and whether it's deprecated, in one answer. A name that doesn't exist says so in its place.
 3. For a deprecated one, view "similar" on its page leads with Apple's replacement.
 
+## Before you call Swift code done
+
+1. `check_swift` with `paths`, the files you wrote or changed or a folder, and `ios`, the app's minimum version. It names the
+   APIs Apple calls deprecated with what Apple says to use, most of which Xcode keeps quiet about (`foregroundColor`,
+   `cornerRadius`, `NavigationView`), and the SF Symbols that show nothing.
+2. It leaves out a name that could also be something current, such as a member of a value whose type the file doesn't show.
+   So an empty answer isn't a proof: check a list of APIs as above when it matters.
+
+## If you need an icon
+
+1. `search_docs_map`, source "symbols", with what it shows or stands for, one or two words: "hiking", "sync", "settings". Each
+   comes with its variants and the first iOS that has it: write no symbol's name from memory, as a wrong one compiles and shows
+   nothing.
+2. For an app that runs on earlier versions, take the name after "before that", or choose by `if #available`.
+3. "only for Apple's FaceTime app": App Review refuses it for anything else. Take another.
+
 ## If you need Apple's way to do something you can describe but not name
 
 1. `search_apple_docs`, type "documentation", with the UI framework's name first: "SwiftUI haptic feedback" →
