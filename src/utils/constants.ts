@@ -1,6 +1,8 @@
 export const API_LIMITS = {
   MAX_SEARCH_RESULTS: 50,
   MAX_WWDC_RESULTS: 5,
+  // Of the pages Sosumi's test needs, 20 of the 21 a search found were among the first ten (2026-12-30)
+  DEFAULT_SEARCH_RESULTS: 10,
 
   DEFAULT_DOCS_MAP_LIMIT: 10,
   DEFAULT_FRAMEWORK_SYMBOLS_LIMIT: 50,
@@ -46,8 +48,9 @@ export const RATE_LIMIT = {
   MAX_REQUESTS_PER_MINUTE: 100,
   MAX_CONCURRENT_REQUESTS: 6, // as many as a browser opens to one host
   WINDOW_MS: 60000,
-  SEARCH_SPACING_MS: 15000, // Apple's search API answers quicker searches with no results (2026-10-06)
-  MAX_WAITING_SEARCHES: 2,
+  // Apple answered quick searches with nothing on 2026-10-06, and all of 16 without a pause on 2026-12-30
+  EMPTY_SEARCH_PAUSE_MS: 15000,
+  MAX_WAITING_SEARCHES: 6,
 } as const;
 
 export const PROCESSING_LIMITS = {

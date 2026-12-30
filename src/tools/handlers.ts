@@ -12,7 +12,7 @@ import { indexKindSchema, searchDocsMapSchema } from '../schemas/docs-map.schema
 import { searchAppleDocsSchema } from '../schemas/search.schema.js';
 import { listTechnologiesSchema } from '../schemas/technologies.schema.js';
 import { listWWDCVideosSchema, searchWWDCContentSchema, getWWDCVideoSchema } from '../schemas/wwdc.schemas.js';
-import { API_LIMITS, APPLE_URLS, RATE_LIMIT, WWDC_CONFIG } from '../utils/constants.js';
+import { API_LIMITS, APPLE_URLS, WWDC_CONFIG } from '../utils/constants.js';
 import { bundledSwiftParser } from '../utils/swift-code.js';
 import { swiftFilesAt } from '../utils/swift-files.js';
 import { checkSwift, readApiPage } from './check-swift.js';
@@ -56,11 +56,11 @@ class SwiftSourceError extends Error {}
 export function registerTools(server: McpServer, trackTool: TrackTool): void {
   server.registerTool('search_apple_docs', {
     title: 'Search Apple Docs',
-    description: `Search Apple's developer site the way developer.apple.com/search does, best match first: API reference, articles, sample code, the Human Interface Guidelines, App Store Connect Help and WWDC sessions. Use it to find pages by what they do or are about ("SwiftUI haptic feedback", "TestFlight external testers"); for a name you already know, search_docs_map answers at once. Returns links, each with its title, framework, kind and the excerpt Apple's search page shows (its summary, or the passage that matched); read a page with get_apple_doc_content, a session with get_wwdc_video. For sample code, type "sample" ranks every sample project on the site, including ones Apple's Sample Code Library doesn't list; for WWDC sessions, type "video". Searches run one at a time, ${RATE_LIMIT.SEARCH_SPACING_MS / 1000} s apart, so several in a row are slow.`,
+    description: 'Search Apple\'s developer site the way developer.apple.com/search does, best match first: API reference, articles, sample code, the Human Interface Guidelines, App Store Connect Help and WWDC sessions. Use it to find pages by what they do or are about ("SwiftUI haptic feedback", "TestFlight external testers"); for a name you already know, search_docs_map answers at once. Returns links, each with its title, framework, kind and the excerpt Apple\'s search page shows (its summary, or the passage that matched); read a page with get_apple_doc_content, a session with get_wwdc_video. For sample code, type "sample" ranks every sample project on the site, including ones Apple\'s Sample Code Library doesn\'t list; for WWDC sessions, type "video". Searches run one at a time, some 5 seconds each.',
     inputSchema: searchAppleDocsSchema,
     annotations: { readOnlyHint: true },
-  }, trackTool('search_apple_docs', async ({ query, type }) => parseSearchResults(await searchStream(query, type), query,
-    `${APPLE_URLS.SEARCH}?q=${encodeURIComponent(query)}`, type)));
+  }, trackTool('search_apple_docs', async ({ query, type, limit }) => parseSearchResults(await searchStream(query, type), query,
+    `${APPLE_URLS.SEARCH}?q=${encodeURIComponent(query)}`, type, limit ?? API_LIMITS.DEFAULT_SEARCH_RESULTS)));
 
   server.registerTool('get_apple_doc_content', {
     title: 'Get Apple Doc Content',

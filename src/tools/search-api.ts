@@ -7,14 +7,11 @@ import Bottleneck from 'bottleneck';
 
 import { APPLE_PATHS, APPLE_URLS, RATE_LIMIT } from '../utils/constants.js';
 import { httpClient, RequestFailedError } from '../utils/http-client.js';
+import { hasResults } from './search-parser.js';
 
-/**
- * Searches one at a time, 15 s apart: Apple's search API answers quicker ones with no results (2026-10-06). Per server
- * process: two sessions searching at once each keep their own spacing.
- */
+/** Searches one at a time, each some 5 s. Per server process: two sessions searching at once each have their own queue. */
 const searchLimiter = new Bottleneck({
   maxConcurrent: 1,
-  minTime: RATE_LIMIT.SEARCH_SPACING_MS,
   // One more could wait past the 60 s most clients give a call, and answer nobody
   highWater: RATE_LIMIT.MAX_WAITING_SEARCHES,
   strategy: Bottleneck.strategy.OVERFLOW,
@@ -45,9 +42,22 @@ export const SEARCH_SCOPES = {
 export type SearchType = keyof typeof SEARCH_SCOPES;
 
 /**
- * The response stream of one search, read to its end
+ * The response stream of one search, read to its end. With no results in it, it is asked for once more after a pause: so
+ * Apple turned searches away that came too quickly.
  */
 export async function searchStream(query: string, type: SearchType | undefined): Promise<string> {
+  const stream = await ask(query, type);
+  if (hasResults(stream)) {
+    return stream;
+  }
+  console.error('Apple answered a search with nothing, asking once more', { type, pauseMs: RATE_LIMIT.EMPTY_SEARCH_PAUSE_MS });
+  await new Promise((resolve) => {
+    setTimeout(resolve, RATE_LIMIT.EMPTY_SEARCH_PAUSE_MS);
+  });
+  return ask(query, type);
+}
+
+async function ask(query: string, type: SearchType | undefined): Promise<string> {
   const searchScope = type === undefined ? undefined : SEARCH_SCOPES[type];
   try {
     return await httpClient.postText(APPLE_URLS.SEARCH_API, {
@@ -58,8 +68,8 @@ export async function searchStream(query: string, type: SearchType | undefined):
     }, 'application/jsonl', { limiter: searchLimiter });
   } catch (error) {
     if (error instanceof RequestFailedError && error.cause instanceof Bottleneck.BottleneckError) {
-      throw new SearchQueueFullError(`${RATE_LIMIT.MAX_WAITING_SEARCHES} searches are waiting already, and Apple takes one ` +
-        `every ${RATE_LIMIT.SEARCH_SPACING_MS / 1000} s. Search again once they have answered, or look a name up now with search_docs_map.`);
+      throw new SearchQueueFullError(`${RATE_LIMIT.MAX_WAITING_SEARCHES} searches are waiting already, and they go out one at a time. ` +
+        'Search again once they have answered, or look a name up now with search_docs_map.');
     }
     throw error;
   }

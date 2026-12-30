@@ -17,7 +17,7 @@ vi.mock('../src/utils/http-client.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../src/utils/http-client.js')>(),
   httpClient: {
     getText: vi.fn().mockResolvedValue('<html><body><ul class="search-results"></ul></body></html>'),
-    postText: vi.fn().mockResolvedValue(''),
+    postText: vi.fn().mockResolvedValue(JSON.stringify({ kind: 'search', diff: { append: '{"results":[{}]}' } })),
     get: vi.fn().mockResolvedValue({
       ok: true,
       json: vi.fn().mockResolvedValue({})

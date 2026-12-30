@@ -104,7 +104,7 @@ Clients with a configuration file take this:
 ## How it works
 
 Searches and pages come live from developer.apple.com; a page is kept for 30 minutes. The docs map, built on December 28,
-2026, and the WWDC sessions ship with the package. Apple answers quick searches with nothing, so they run 15 seconds apart: two
+2026, and the WWDC sessions ship with the package. Searches run one at a time, some five seconds each: six
 can wait, and one more is refused with advice.
 
 ## Usage data

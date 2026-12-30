@@ -36,8 +36,18 @@ const stream = (results: unknown[]) => {
 
 describe('parseSearchResults', () => {
   const mockSearchUrl = 'https://developer.apple.com/search/?q=test';
-  const text = (jsonl: string, query = 'test', filter?: string) =>
-    parseSearchResults(jsonl, query, mockSearchUrl, filter).content[0].text;
+  const text = (jsonl: string, query = 'test', filter?: string, limit = 50) =>
+    parseSearchResults(jsonl, query, mockSearchUrl, filter, limit).content[0].text;
+
+  it('shows as many results as asked for and says how many there are', () => {
+    const many = stream(Array.from({ length: 12 }, (_, i) => result(`Page ${i + 1}`, `/documentation/swiftui/page${i + 1}`)));
+    const short = text(many, 'test', undefined, 10);
+    expect(short).toContain('**Results found:** 12, the first 10 below (limit shows more)');
+    expect(short).toContain('### 10. Page 10');
+    expect(short).not.toContain('Page 11');
+    expect(text(many)).toContain('**Results found:** 12\n');
+  });
+
 
   describe('successful parsing', () => {
     it('should parse search results from the streamed response', () => {

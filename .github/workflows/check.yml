@@ -1,11 +1,8 @@
-name: Daily check of Apple's side
+name: Check of Apple's side
 
-# Calls the published package as its users do, through the MCP inspector, so a change on Apple's site shows within a day.
-# A failed scheduled run emails the workflow's creator.
-on:
-  schedule:
-    - cron: '0 13 * * *'
-  workflow_dispatch:
+# Calls the published package as its users do, through the MCP inspector, to see whether Apple's site still answers it.
+# Runs only by hand: gh workflow run check.yml
+on: workflow_dispatch
 
 permissions: {}
 

@@ -15,19 +15,20 @@ function formatSearchResults(
   query: string,
   filterType: string | undefined,
   searchUrl: string,
+  limit: number,
 ): string {
   const header = [
     '# Apple Documentation Search Results',
     '',
     `**Query:** "${query}"`,
     ...(filterType ? [`**Filter:** ${filterType}`] : []),
-    `**Results found:** ${results.length}`,
+    `**Results found:** ${results.length}${results.length > limit ? `, the first ${limit} below (limit shows more)` : ''}`,
     '',
   ].join('\n');
   if (results.length === 0) {
     return `${header}\nNo ${filterType ? `${filterType} ` : ''}results found for "${query}".\n\n[View search on Apple Developer](${searchUrl})`;
   }
-  return `${header}\n${results.map((result, index) => formatSingleResult(result, index + 1)).join('')}${formatSearchFooter(searchUrl)}`;
+  return `${header}\n${results.slice(0, limit).map((result, index) => formatSingleResult(result, index + 1)).join('')}${formatSearchFooter(searchUrl)}`;
 }
 
 function formatSingleResult(result: SearchResult, index: number): string {
@@ -81,6 +82,8 @@ function streamedResults(jsonl: string): ApiSearchResult[] {
   return document ? (JSON.parse(document) as SearchDocument).results : [];
 }
 
+export const hasResults = (stream: string): boolean => streamedResults(stream).length > 0;
+
 /**
  * The results of a search, in Apple's order. Mixed in with other results, WWDC sessions are capped at
  * `MAX_WWDC_RESULTS`; a search for sessions alone (`type: "video"`) shows as many as any other.
@@ -90,6 +93,7 @@ export function parseSearchResults(
   query: string,
   searchUrl: string,
   filterType: string | undefined,
+  limit: number,
 ): CallToolResult {
   const found = streamedResults(stream)
     .map(parseSearchResult)
@@ -102,5 +106,5 @@ export function parseSearchResults(
     .filter(result => result.wwdc === undefined || sessions.includes(result))
     .slice(0, API_LIMITS.MAX_SEARCH_RESULTS);
 
-  return searchAnswer(formatSearchResults(results, query, filterType, searchUrl), results.length);
+  return searchAnswer(formatSearchResults(results, query, filterType, searchUrl, limit), results.length);
 }
