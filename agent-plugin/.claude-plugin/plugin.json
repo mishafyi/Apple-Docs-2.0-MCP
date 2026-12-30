@@ -2,7 +2,7 @@
   "name": "apple-docs-2-0",
   "displayName": "Apple Docs 2.0",
   "version": "3.3.1",
-  "description": "Your AI agent reads Apple's docs before it writes Swift, then checks its code for outdated APIs",
+  "description": "Your agent reads Apple's docs before writing Swift, then checks its code for outdated APIs",
   "author": {
     "name": "MishaFYI",
     "url": "https://github.com/mishafyi"

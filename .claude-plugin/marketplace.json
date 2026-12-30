@@ -3,12 +3,12 @@
   "owner": {
     "name": "MishaFYI"
   },
-  "description": "Your AI agent reads Apple's docs before it writes Swift, then checks its code for outdated APIs",
+  "description": "Your agent reads Apple's docs before writing Swift, then checks its code for outdated APIs",
   "plugins": [
     {
       "name": "apple-docs-2-0",
       "source": "./agent-plugin",
-      "description": "Your AI agent reads Apple's docs before it writes Swift, then checks its code for outdated APIs"
+      "description": "Your agent reads Apple's docs before writing Swift, then checks its code for outdated APIs"
     }
   ]
 }

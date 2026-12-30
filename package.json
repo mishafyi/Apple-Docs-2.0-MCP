@@ -1,7 +1,7 @@
 {
   "name": "apple-docs-2.0-mcp",
   "version": "3.3.1",
-  "description": "Your AI agent reads Apple's docs before it writes Swift, then checks its code for outdated APIs",
+  "description": "Your agent reads Apple's docs before writing Swift, then checks its code for outdated APIs",
   "keywords": [
     "apple",
     "apple-developer",

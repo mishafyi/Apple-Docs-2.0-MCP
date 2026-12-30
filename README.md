@@ -4,33 +4,26 @@
 
 # Apple Docs 2.0 MCP
 
-### One MCP for Apple's developer documentation, design guidelines and WWDC sessions.
+### Your agent reads Apple's docs before writing Swift, then checks its code for outdated APIs.
 
 [![npm](https://img.shields.io/npm/v/apple-docs-2.0-mcp?style=flat-square&color=cb3837)](https://www.npmjs.com/package/apple-docs-2.0-mcp)
 [![Node.js](https://img.shields.io/node/v/apple-docs-2.0-mcp?style=flat-square&logo=nodedotjs&logoColor=white&label=Node.js&color=339933)](https://nodejs.org/en/download)
-[![MCP Registry](https://img.shields.io/badge/MCP_Registry-listed-0d1117?style=flat-square)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.mishafyi/apple-docs-2.0-mcp)
-[![Glama](https://img.shields.io/badge/Glama-listed-0d1117?style=flat-square)](https://glama.ai/mcp/servers/mishafyi/Apple-Docs-2.0-MCP)
 [![MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
-<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Apple Docs 2.0 MCP: doc search optimized for agents, a complete index of 338,875 pages, sample code and WWDC included" width="1200" />
-
-<br />
+<img src="https://cdn.jsdelivr.net/gh/mishafyi/Apple-Docs-2.0-MCP@main/assets/banner.png" alt="Asked whether its Swift is outdated, the agent finds five old APIs and an icon that doesn't exist, with Apple's replacements" width="1200" />
 
 </div>
 
-Your agent reads what Apple says before it writes Swift: the API reference, sample code, the Human Interface Guidelines, the
-App Review Guidelines, App Store Connect Help, Apple's web-service APIs and 1,700 WWDC sessions with transcripts and code. No API
-key or account.
+All of it is Apple's own: the API reference, sample code, the Human Interface Guidelines, the App Review Guidelines, App Store
+Connect Help and 1,700 WWDC sessions. No API key or account.
 
 ## Quick start
 
-In Claude Code ([other clients](#other-clients)):
-
 ```bash
-claude mcp add apple-docs -- npx -y apple-docs-2.0-mcp
+npx add-mcp apple-docs-2.0-mcp --name apple-docs -g
 ```
 
-Then ask your agent:
+It asks which of your coding agents to set up: Claude Code, Codex, Cursor or [25 others](https://github.com/neon-solutions/add-mcp#supported-agents). Then ask one of them:
 
 ```text
 Check the Apple APIs in this plan: do they exist, since which iOS, are any deprecated?
@@ -48,47 +41,9 @@ Does our paywall meet App Review guideline 3.1.2? Read the guideline first.
 - **Look up any of 338,875 pages by name**, offline: APIs, articles, samples, Info.plist keys, web-service endpoints
 - **Pick an SF Symbol** by what it means, offline: 8,721 of them with the iOS that has each, older names and Apple's restrictions
 - **Quote WWDC 2014–2026**, offline: transcripts of 1,416 sessions and code from 715, each with its time in the video
-- **Browse Apple's catalogs**: frameworks, sample projects, release notes and technology overviews
 
-**Works well with**: [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP), which lets your agent draw your app's screens in Figma, and [OpenDesign MCP](https://github.com/mishafyi/OpenDesign-MCP), which finds Swift packages and web components.
-
-## Other clients
-
-[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=apple-docs&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFwcGxlLWRvY3MtMi4wLW1jcCJdfQ%3D%3D)
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522apple-docs%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522apple-docs-2.0-mcp%2522%255D%257D)
-
-```bash
-codex mcp add apple-docs -- npx -y apple-docs-2.0-mcp
-opencode mcp add apple-docs -- npx -y apple-docs-2.0-mcp
-amp mcp add apple-docs -- npx -y apple-docs-2.0-mcp
-cline mcp add apple-docs --yes -- npx -y apple-docs-2.0-mcp
-pi mcp add apple-docs -- npx -y apple-docs-2.0-mcp
-agy mcp add apple-docs -- npx -y apple-docs-2.0-mcp        # Antigravity
-```
-
-Clients with a configuration file take this:
-
-```json
-{
-  "mcpServers": {
-    "apple-docs": {
-      "command": "npx",
-      "args": ["-y", "apple-docs-2.0-mcp"]
-    }
-  }
-}
-```
-
-| Client | File |
-|---|---|
-| Claude Desktop | macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`<br>Windows: `%APPDATA%\Claude\claude_desktop_config.json` |
-| Cursor | `~/.cursor/mcp.json` |
-| VS Code | `.mcp.json` in the workspace |
-| Zed | `settings.json`, with `context_servers` in place of `mcpServers` |
-
-`npx skills add mishafyi/Apple-Docs-2.0-MCP` adds a skill with the tools' best use.
-
-## Tools
+<details>
+<summary><b>The eight tools</b></summary>
 
 | Tool | What it does |
 |---|---|
@@ -101,25 +56,37 @@ Clients with a configuration file take this:
 | `search_wwdc_content` | Searches transcripts and code. `BarMark\|LineMark` finds either |
 | `get_wwdc_video` | Gives one session: chapters, transcript, code, downloads and related sessions |
 
-## How it works
-
 Searches and pages come live from developer.apple.com; a page is kept for 30 minutes. The docs map, built on December 28,
 2026, and the WWDC sessions ship with the package. Searches run one at a time, some five seconds each: six
 can wait, and one more is refused with advice.
 
-## Usage data
+</details>
 
-Anonymous events go to the project's Google Analytics: one when the server starts, one for each call, and a second one if it
-fails. An event holds the tool's name, whether it worked, the kind and class of a failure, how long it took, the answer's size
-and the number of results; the versions of the server, your client and Node.js; the operating system, CPU architecture, time
-zone and language; and a random install ID, kept in `~/.config/apple-docs-2.0-mcp/install-id`. It never holds a call's arguments, its
-answer or an error's text, and Google Analytics doesn't log IP addresses.
+<details>
+<summary><b>Set it up by hand</b></summary>
 
-To turn this off, set `DO_NOT_TRACK=1` or `APPLE_DOCS_MCP_TELEMETRY=0` in the server's environment (`env` in its MCP
-configuration).
-[How Google uses this data](https://www.google.com/policies/privacy/partners/)
+[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=apple-docs&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsImFwcGxlLWRvY3MtMi4wLW1jcCJdfQ%3D%3D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20Server&color=0098FF)](https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522apple-docs%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522apple-docs-2.0-mcp%2522%255D%257D)
 
-## Development
+In Claude Code, run `claude mcp add apple-docs -- npx -y apple-docs-2.0-mcp`. Any client with a configuration file takes this:
+
+```json
+{
+  "mcpServers": {
+    "apple-docs": {
+      "command": "npx",
+      "args": ["-y", "apple-docs-2.0-mcp"]
+    }
+  }
+}
+```
+
+`npx skills add mishafyi/Apple-Docs-2.0-MCP` adds a skill with the tools' best use.
+
+</details>
+
+<details>
+<summary><b>Development</b></summary>
 
 ```bash
 git clone https://github.com/mishafyi/Apple-Docs-2.0-MCP.git && cd Apple-Docs-2.0-MCP
@@ -134,6 +101,13 @@ npx tsx scripts/build-docs-map.ts api-map/apple-docs-map.tsv    # rebuild the do
 
 Issues and pull requests are welcome.
 
+</details>
+
+## Usage data
+
+Anonymous events go to the project's Google Analytics: which tool ran, how it went, and the versions and system it ran on. Never what
+you asked or what came back. `DO_NOT_TRACK=1` in the server's environment turns this off. [Everything an event holds](USAGE-DATA.md)
+
 ## Credits and license
 
 Apple Docs 2.0 MCP is a fork of [Apple Docs MCP](https://github.com/kimsungwhee/apple-docs-mcp) by
@@ -141,3 +115,5 @@ Apple Docs 2.0 MCP is a fork of [Apple Docs MCP](https://github.com/kimsungwhee/
 by name, the design and review guidelines, Help, WWDC26 and a search that works with Apple's current site.
 
 [MIT](LICENSE). Not affiliated with Apple Inc.; it reads Apple's public pages.
+
+**Works well with**: [OpenFigma MCP](https://github.com/mishafyi/OpenFigma-MCP), which lets your agent draw your app's screens in Figma, and [OpenDesign MCP](https://github.com/mishafyi/OpenDesign-MCP), which finds Swift packages and web components.
