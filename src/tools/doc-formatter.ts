@@ -58,13 +58,16 @@ function formatUnlistedInline(inline: object, references: References): string {
 }
 
 /**
- * A reference reads as the words the page links (its overriding title), else its target's title; a symbol is code.
- * An active one links to its target, as Apple's pages do.
+ * A reference reads as the words the page links (its overriding title), else its target's title, each in its own
+ * formatting where it carries one (swift-docc-render, ContentNode.vue); without, a symbol is code. An active one links
+ * to its target.
  */
 function formatReference(inline: Extract<RenderInlineContent, { type: 'reference' }>, references: References): string {
   const target = references?.[inline.identifier];
   const title = inline.overridingTitle ?? (target && 'title' in target ? target.title : undefined) ?? inline.identifier.split('/').pop() ?? '';
-  const text = isTopicReference(target) && target.kind === 'symbol' ? `\`${title}\`` : title;
+  const formatted = inline.overridingTitleInlineContent ?? (target?.type === 'link' ? target.titleInlineContent : undefined);
+  const text = formatted ? formatInlineContent(formatted, references)
+    : isTopicReference(target) && target.kind === 'symbol' ? `\`${title}\`` : title;
   const url = inline.isActive ? referenceUrl(target) : undefined;
   return url ? `[${text}](${url})` : text;
 }
@@ -125,9 +128,14 @@ export function formatIdentifierLink(identifier: string, references: References)
   return `[\`${identifier.split('/').pop() ?? identifier}\`](${docUrl(identifier)})`;
 }
 
+/** The one tag Apple's page gives a title or a page it lists: Deprecated before Beta */
+function tagOf({ deprecated, beta }: { deprecated?: boolean; beta?: boolean }): string {
+  return deprecated ? ' (**Deprecated**)' : beta ? ' (**Beta**)' : '';
+}
+
 /**
- * A Topics or See Also line: the page's link, a symbol's titled with its declaration, then the one-line summary its
- * reference carries, as Apple's pages list a type's members
+ * A Topics or See Also line: the page's link, a symbol's titled with its declaration, its tag, then the one-line summary
+ * its reference carries, as Apple's pages list a type's members
  */
 export function formatIdentifierLine(identifier: string, references: References): string {
   const ref = references?.[identifier];
@@ -136,7 +144,7 @@ export function formatIdentifierLine(identifier: string, references: References)
   const link = isTopicReference(ref) && declaration
     ? `[\`${declaration}\`](${referenceUrl(ref)})`
     : formatIdentifierLink(identifier, references);
-  return `- ${link}${summary ? `: ${summary}` : ''}\n`;
+  return `- ${link}${isTopicReference(ref) ? tagOf(ref) : ''}${summary ? `: ${summary}` : ''}\n`;
 }
 
 /** Whether formatIdentifierLine can link an identifier: a page its references carry, or a doc:// address */
@@ -155,9 +163,8 @@ export function formatDocumentHeader(jsonData: RenderNode): string {
   const deprecated = (isTopicReference(own) && own.deprecated === true) || (jsonData.deprecationSummary?.length ?? 0) > 0 ||
     (platforms.length > 0 && platforms.every((platform) => platform.deprecatedAt !== undefined));
   const beta = platforms.length > 0 && platforms.every((platform) => platform.beta === true);
-  const tag = deprecated ? ' (**Deprecated**)' : beta ? ' (**Beta**)' : '';
   const role = jsonData.metadata?.roleHeading ? `**${jsonData.metadata.roleHeading}**\n\n` : '';
-  return `# ${jsonData.metadata?.title ?? 'Documentation'}${tag}\n\n${role}`;
+  return `# ${jsonData.metadata?.title ?? 'Documentation'}${tagOf({ deprecated, beta })}\n\n${role}`;
 }
 
 export function formatDocumentAbstract(jsonData: RenderNode): string {

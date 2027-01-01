@@ -7,6 +7,7 @@ vi.mock('../../src/utils/http-client.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../src/utils/http-client.js')>(),
   httpClient: {
     getJson: vi.fn(),
+    getText: vi.fn(),
   },
 }));
 
@@ -217,6 +218,83 @@ describe('fetchAppleDocJson', () => {
       expect(text).toContain('Left column');
       expect(text).toContain('```swift\nTabView { }\n```');
       expect(text).toContain('| Date | Changes |\n| --- | --- |\n| June 8, 2026 | Updated art. |');
+    });
+  });
+
+  it('reads a WWDC session by its address, from the sessions the package holds', async () => {
+    const text = (await fetchAppleDocJson('https://developer.apple.com/videos/play/wwdc2025/256/', swift)).content[0].text;
+
+    expect(text).toContain("What\u2019s new in SwiftUI");
+    expect(text).toContain('## Transcript');
+    expect(httpClient.getJson).not.toHaveBeenCalled();
+  });
+
+  it('reads any other video\'s web page, and no forum thread', async () => {
+    (httpClient.getText as Mock).mockResolvedValue('<main><h1>Price your app</h1><p>Welcome to this tech talk.</p></main>');
+
+    expect((await fetchAppleDocJson('https://developer.apple.com/videos/play/tech-talks/111386/', swift)).content[0].text)
+      .toContain('Welcome to this tech talk.');
+    await expect(fetchAppleDocJson('https://developer.apple.com/forums/thread/1', swift)).rejects.toThrow('open the thread in a browser');
+  });
+
+  describe('links and listed pages', () => {
+    const site = 'https://developer.apple.com';
+
+    it('writes a link as Apple\'s page shows it: with the words and code style given for it, before the target\'s title', async () => {
+      const revocation = `${site}/documentation/storekit/transaction/revocationtype-swift.property`;
+      const view = 'doc://com.apple.documentation/documentation/swiftui/view';
+      (httpClient.getJson as Mock).mockResolvedValue({
+        ...swiftPage,
+        metadata: { role: 'article', title: 'Release notes' },
+        primaryContentSections: [{
+          kind: 'content',
+          content: [{
+            type: 'paragraph',
+            inlineContent: [
+              { type: 'text', text: 'New: ' },
+              { type: 'reference', identifier: revocation, isActive: true },
+              { type: 'text', text: ', for ' },
+              {
+                type: 'reference', identifier: view, isActive: true, overridingTitle: 'your views',
+                overridingTitleInlineContent: [{ type: 'text', text: 'your views' }],
+              },
+            ],
+          }],
+        }],
+        references: {
+          [revocation]: {
+            type: 'link', identifier: revocation, url: revocation, title: 'revocationType',
+            titleInlineContent: [{ type: 'codeVoice', code: 'revocationType' }],
+          },
+          [view]: { type: 'topic', kind: 'symbol', title: 'View', url: '/documentation/swiftui/view' },
+        },
+      });
+
+      expect((await fetchAppleDocJson(mockDocUrl, swift)).content[0].text)
+        .toContain(`New: [\`revocationType\`](${revocation}), for [your views](${site}/documentation/swiftui/view)`);
+    });
+
+    it('marks the deprecated and the beta pages a list names, as Apple\'s page does', async () => {
+      const member = (name: string, flags: object): object => ({
+        type: 'topic', kind: 'symbol', title: name, url: `/documentation/swiftui/${name}`, fragments: [{ kind: 'text', text: `func ${name}()` }],
+        abstract: [{ type: 'text', text: 'Sets the style.' }], ...flags,
+      });
+      (httpClient.getJson as Mock).mockResolvedValue({
+        ...swiftPage,
+        metadata: { role: 'symbol', title: 'View' },
+        topicSections: [{ title: 'Styles', identifiers: ['doc://a/old', 'doc://a/next', 'doc://a/plain'] }],
+        references: {
+          'doc://a/old': member('old', { deprecated: true, beta: true }),
+          'doc://a/next': member('next', { beta: true }),
+          'doc://a/plain': member('plain', { deprecated: false }),
+        },
+      });
+
+      expect((await fetchAppleDocJson(mockDocUrl, swift)).content[0].text).toContain([
+        `- [\`func old()\`](${site}/documentation/swiftui/old) (**Deprecated**): Sets the style.`,
+        `- [\`func next()\`](${site}/documentation/swiftui/next) (**Beta**): Sets the style.`,
+        `- [\`func plain()\`](${site}/documentation/swiftui/plain): Sets the style.`,
+      ].join('\n'));
     });
   });
 

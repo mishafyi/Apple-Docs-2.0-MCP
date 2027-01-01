@@ -43,6 +43,17 @@ describe('currentAddress', () => {
     await expect(failure).rejects.toMatchObject({ status: 404 });
   });
 
+  it('finds the page whose hash or kind suffix Apple changed since, where only one page is at that address', async () => {
+    (httpClient.getJson as Mock).mockRejectedValue(status(404));
+    (httpClient.finalUrl as Mock).mockRejectedValue(status(404));
+    const load = `${D}/documentation/webkit/webpage/load(_:)-32ngj`;
+    expect(await currentAddress(`${D}/documentation/webkit/webpage/load(_:)-9xvbt`)).toBe(load);
+    expect(await currentAddress(`${D}/documentation/WebKit/WebPage/load(_:)/`)).toBe(load);
+    expect(await currentAddress(`${D}/documentation/swiftui/view-swift.protocol/fullscreencover(item:ondismiss:content:)-1ab2c`))
+      .toBe(`${D}/documentation/swiftui/view/fullscreencover(item:ondismiss:content:)`);
+    await expect(currentAddress(`${D}/documentation/webkit/webview/load(_:)`)).rejects.toThrow('webkit/webpage/load(_:)-32ngj');
+  });
+
   it('passes on any other failure without asking the website', async () => {
     (httpClient.getJson as Mock).mockRejectedValue(status(503));
     await expect(currentAddress(`${D}/documentation/swiftui/text`)).rejects.toMatchObject({ status: 503 });

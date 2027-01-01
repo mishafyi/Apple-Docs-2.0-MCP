@@ -3,7 +3,7 @@ import { cachedJson, pageCache } from '../utils/cache.js';
 import { APPLE_URLS } from '../utils/constants.js';
 import { httpClient, HttpStatusError } from '../utils/http-client.js';
 import { convertToJsonApiUrl } from '../utils/url-converter.js';
-import { addressOf, docsMap, pagesLike } from './search-docs-map.js';
+import { addressOf, docsMap, pagesLike, samePage } from './search-docs-map.js';
 
 /** A 404 of Apple's for an address its website doesn't know either; says which pages are named alike */
 class NoSuchPageError extends HttpStatusError {
@@ -20,7 +20,7 @@ const addressFor = (page: string): string =>
 
 /**
  * Where the page is now. A moved page's JSON answers 404 while Apple's website redirects to the new address, so a 404
- * asks the website.
+ * asks the website, then the docs map for the page under another suffix.
  */
 export async function currentAddress(page: string): Promise<string> {
   const url = addressFor(page);
@@ -39,6 +39,13 @@ export async function currentAddress(page: string): Promise<string> {
   try {
     return await httpClient.finalUrl(url);
   } catch (error) {
-    throw error instanceof HttpStatusError && error.status === 404 ? new NoSuchPageError(url, pagesLike(docsMap(), url)) : error;
+    if (!(error instanceof HttpStatusError) || error.status !== 404) {
+      throw error;
+    }
+    const same = samePage(docsMap(), url);
+    if (same === undefined) {
+      throw new NoSuchPageError(url, pagesLike(docsMap(), url));
+    }
+    return same;
   }
 }

@@ -1,4 +1,4 @@
-import { APPLE_PATHS } from '../utils/constants.js';
+import { APPLE_PATHS, WWDC_URLS } from '../utils/constants.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import jsonpatch from 'fast-json-patch';
 import type { Operation } from 'fast-json-patch';
@@ -22,6 +22,7 @@ import {
   referenceUrl,
   isSpecificAPIDocument,
 } from './doc-formatter.js';
+import { handleGetWWDCVideo } from './wwdc/wwdc-handlers.js';
 
 
 
@@ -535,7 +536,7 @@ export type PageLanguage = 'swift' | 'occ';
 /** A URL that isn't on developer.apple.com */
 class NotAppleDeveloperUrlError extends Error {}
 
-/** A page this tool doesn't read: another one does, or Apple keeps programs out */
+/** A page Apple keeps programs out of */
 class UnreadablePageError extends Error {}
 
 /** A page asked for in Objective-C that Apple documents in Swift alone */
@@ -548,10 +549,13 @@ export async function fetchAppleDocJson(url: string, language: PageLanguage): Pr
   if (!isValidAppleDeveloperUrl(url)) {
     throw new NotAppleDeveloperUrlError(`${url} is not on developer.apple.com`);
   }
+  const [, year, session] = WWDC_URLS.SESSION_LINK.exec(url) ?? [];
+  if (year !== undefined && session !== undefined) {
+    return { content: [{ type: 'text', text: await handleGetWWDCVideo(year, session) }] };
+  }
   const { pathname } = new URL(url);
-  if (pathname.startsWith(APPLE_PATHS.SESSIONS) || pathname.startsWith(APPLE_PATHS.FORUMS)) {
-    throw new UnreadablePageError(pathname.startsWith(APPLE_PATHS.SESSIONS) ? 'Read a WWDC session with get_wwdc_video.'
-      : 'Apple shows its forums only to people: open the thread in a browser.');
+  if (pathname.startsWith(APPLE_PATHS.FORUMS)) {
+    throw new UnreadablePageError('Apple shows its forums only to people: open the thread in a browser.');
   }
   if (convertToJsonApiUrl(url) === null) {
     // Loaded at the first web page: jsdom takes 50 MB

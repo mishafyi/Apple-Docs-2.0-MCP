@@ -155,6 +155,21 @@ export function addressOf(map: DatabaseSync, name: string): string {
   return page.url;
 }
 
+/**
+ * An address without what Apple adds where addresses collide, which a later build of the docs changes: a hash
+ * ("load(_:)-32ngj") or a kind ("pattern-swift.struct")
+ */
+const lasting = (url: string): string => url.toLowerCase().replace(/(-[0-9a-z]{4,6}|-swift\.[a-z.]+)(?=\/|$)/g, '');
+
+/** The one page that stands at `url` but for such an addition, if there is exactly one; an article's address ends in words */
+export function samePage(map: DatabaseSync, url: string): string | undefined {
+  const { origin, pathname } = new URL(url);
+  const wanted = lasting(`${origin}${decodeURIComponent(pathname)}`.replace(/\/$/, ''));
+  const [page, ...others] = pagesNamed(map, baseOf(wanted.slice(wanted.lastIndexOf('/') + 1)))
+    .filter(({ url: address, kind }) => kind !== 'article' && lasting(address) === wanted);
+  return others.length === 0 ? page?.url : undefined;
+}
+
 /** The pages named like the missing one at `url`, those whose address starts most like it first: what one guessed or grown old may mean */
 export function pagesLike(map: DatabaseSync, url: string): string {
   const wanted = url.toLowerCase().replace(/\/$/, '');
