@@ -35,10 +35,12 @@ const turndown = new TurndownService({ headingStyle: 'atx', codeBlockStyle: 'fen
 
 /**
  * What a link to the part `id` of `page` shows: the element with that ID, or the one around it, as most guidelines carry
- * their number on an empty marker. A heading alone says too little, so its link reads the page.
+ * their number on an empty marker, and the archive's pages on an `<a name>`. A heading alone says too little, so its link
+ * reads the page.
  */
 function partOf(page: Element, id: string): Element | null {
-  const named = page.querySelector(`[id=${JSON.stringify(id)}]`);
+  const quoted = JSON.stringify(id);
+  const named = page.querySelector(`[id=${quoted}], a[name=${quoted}]`);
   const element = named?.textContent?.trim() ? named : named?.parentElement ?? null;
   return element?.matches('h1, h2, h3, h4, h5, h6') ? page : element;
 }

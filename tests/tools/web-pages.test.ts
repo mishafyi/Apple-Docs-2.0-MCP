@@ -37,6 +37,13 @@ describe('fetchWebPage', () => {
     expect(part).not.toContain('Purchase');
   });
 
+  it('reads the part an archive link names, whose mark has a name and no ID', async () => {
+    const guide = 'https://developer.apple.com/library/archive/documentation/Guide/index.html#//apple_ref/doc/uid';
+    page('<article><a name="//apple_ref/doc/uid/TP1-CH1"></a><h2>Requests</h2><section><a name="//apple_ref/doc/uid/TP1-CH1-SW4"></a><h3>Tokens</h3><p>Sign them</p></section></article>');
+    expect(await fetchWebPage(`${guide}/TP1-CH1`)).toBe('## Requests\n\n### Tokens\n\nSign them');
+    expect(await fetchWebPage(`${guide}/TP1-CH1-SW4`)).toBe('### Tokens\n\nSign them');
+  });
+
   it('reads the whole page for a link to a heading, whose element holds the title alone', async () => {
     page('<main><h2 id="safety">Safety</h2><p>Kids</p></main>');
     expect(await fetchWebPage(`${GUIDELINES}#safety`)).toBe('## Safety\n\nKids');
