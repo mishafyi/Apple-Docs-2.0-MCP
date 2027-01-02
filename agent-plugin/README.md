@@ -9,6 +9,8 @@ The skill in this plugin tells your agent which search fits which need, and how 
 
 In Claude Code: `/plugin install apple-docs-2-0 --marketplace mishafyi/Apple-Docs-2.0-MCP`
 
+In Codex: `codex plugin marketplace add mishafyi/Apple-Docs-2.0-MCP`, then `codex plugin add apple-docs-2-0@apple-docs-2-0-mcp`
+
 ## What it runs and sends
 
 - It starts the MCP server [`apple-docs-2.0-mcp`](https://www.npmjs.com/package/apple-docs-2.0-mcp) from npm. Node.js 22.22, 24.15 or

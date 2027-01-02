@@ -1,0 +1,61 @@
+{
+  "name": "apple-docs-2-0",
+  "version": "3.3.4",
+  "description": "Your agent reads Apple's docs before writing Swift, then checks its code for outdated APIs",
+  "author": {
+    "name": "MishaFYI",
+    "url": "https://github.com/mishafyi"
+  },
+  "homepage": "https://github.com/mishafyi/Apple-Docs-2.0-MCP",
+  "repository": "https://github.com/mishafyi/Apple-Docs-2.0-MCP",
+  "license": "MIT",
+  "keywords": [
+    "apple",
+    "apple-developer",
+    "documentation",
+    "swift",
+    "swiftui",
+    "uikit",
+    "ios",
+    "ios-development",
+    "macos",
+    "xcode",
+    "wwdc",
+    "human-interface-guidelines",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude-code",
+    "cursor",
+    "codex",
+    "ai-agents",
+    "agent-skills",
+    "claude"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./mcp_config.json",
+  "interface": {
+    "displayName": "Apple Docs 2.0",
+    "shortDescription": "Apple's docs for your agent",
+    "longDescription": "Your agent looks things up in Apple's own documentation instead of guessing: the API reference, sample code, the design and review guidelines, App Store Connect Help and 1,700 WWDC sessions. Then it checks the Swift it wrote for outdated APIs and wrong icon names. No API key and no Apple account.",
+    "developerName": "MishaFYI",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/mishafyi/Apple-Docs-2.0-MCP",
+    "supportURL": "https://github.com/mishafyi/Apple-Docs-2.0-MCP/issues",
+    "privacyPolicyURL": "https://github.com/mishafyi/Apple-Docs-2.0-MCP/blob/main/USAGE-DATA.md",
+    "termsOfServiceURL": "https://github.com/mishafyi/Apple-Docs-2.0-MCP/blob/main/LICENSE",
+    "defaultPrompt": [
+      "Check every Apple API in this file: does it exist, and since which iOS version?",
+      "How do I add haptic feedback in SwiftUI? Show Apple's own code",
+      "What do Apple's guidelines say about a paywall before the first use?"
+    ],
+    "composerIcon": "./assets/logo.png",
+    "logo": "./assets/logo.png",
+    "screenshots": [
+      "./assets/banner.png"
+    ]
+  }
+}
