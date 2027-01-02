@@ -4,6 +4,7 @@ import jsonpatch from 'fast-json-patch';
 import type { Operation } from 'fast-json-patch';
 
 import { cachedJson, pageCache } from '../utils/cache.js';
+import { httpClient } from '../utils/http-client.js';
 import { convertToJsonApiUrl, isValidAppleDeveloperUrl, jsonApiUrlOf } from '../utils/url-converter.js';
 import type {
   Attribute, CodeExample, Declaration, DeclarationToken, DetailsSection, RelationshipsGroupSection, DocumentationPrimaryRenderSection,
@@ -558,9 +559,14 @@ export async function fetchAppleDocJson(url: string, language: PageLanguage): Pr
     throw new UnreadablePageError('Apple shows its forums only to people: open the thread in a browser.');
   }
   if (convertToJsonApiUrl(url) === null) {
+    const { address, html } = await httpClient.getPage(url);
+    // Apple's older addresses (/reference/…, /library/ios/…, some of the archive) lead into its documentation
+    if (convertToJsonApiUrl(address) !== null) {
+      return await fetchAppleDocJson(address, language);
+    }
     // Loaded at the first web page: jsdom takes 50 MB
-    const { fetchWebPage } = await import('./web-pages.js');
-    return { content: [{ type: 'text', text: await fetchWebPage(url) }] };
+    const { formatWebPage } = await import('./web-pages.js');
+    return { content: [{ type: 'text', text: formatWebPage(html, url) }] };
   }
   const page = await cachedJson<RenderNode>(pageCache, url.includes('.json') ? url : jsonApiUrlOf(url));
   return formatJsonDocumentation(inLanguage(page, language, url), url);

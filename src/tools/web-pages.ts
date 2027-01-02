@@ -6,8 +6,6 @@ import { JSDOM } from 'jsdom';
 import TurndownService from 'turndown';
 import { tables } from 'turndown-plugin-gfm';
 
-import { httpClient } from '../utils/http-client.js';
-
 /** A web page without an article or a main part, or with nothing in it: a new layout, or a sign-in */
 class WebPageLayoutError extends Error {}
 
@@ -49,8 +47,8 @@ function partOf(page: Element, id: string): Element | null {
  * The page at `url` as Markdown, its links and pictures made full against the page's address; with a fragment
  * ("…/guidelines/#2.3.7"), only the part it names
  */
-export async function fetchWebPage(url: string): Promise<string> {
-  const { document } = new JSDOM(await httpClient.getText(url), { url }).window;
+export function formatWebPage(html: string, url: string): string {
+  const { document } = new JSDOM(html, { url }).window;
   const page = document.querySelector('article') ?? document.querySelector('main');
   if (!page) {
     throw new WebPageLayoutError(`${url} has no <article> or <main>`);

@@ -16,7 +16,6 @@ vi.mock('../../src/tools/doc-fetcher.js', () => ({
 vi.mock('../../src/utils/http-client.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../src/utils/http-client.js')>(),
   httpClient: {
-    getText: vi.fn().mockResolvedValue('<html><body><ul class="search-results"></ul></body></html>'),
     getJson: vi.fn().mockResolvedValue({}),
     get: vi.fn().mockResolvedValue({
       ok: true,

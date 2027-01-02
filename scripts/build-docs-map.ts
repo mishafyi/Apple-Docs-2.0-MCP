@@ -82,7 +82,7 @@ async function higRows(): Promise<Row[]> {
 
 /** App Store Connect Help's pages, from the navigation every help page carries; its name is its front page's heading */
 async function helpRows(): Promise<Row[]> {
-  const html = await httpClient.getText(APPLE_URLS.APP_STORE_CONNECT_HELP);
+  const { html } = await httpClient.getPage(APPLE_URLS.APP_STORE_CONNECT_HELP);
   const technology = helpTitleOf(html);
   return helpPagesOf(html, APPLE_URLS.APP_STORE_CONNECT_HELP).map(({ url, title, section }) => ({
     url, title, kind: 'article', technology, group: section, tree: `${technology} › ${section}`,

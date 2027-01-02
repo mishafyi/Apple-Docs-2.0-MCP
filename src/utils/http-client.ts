@@ -122,8 +122,9 @@ export const httpClient = {
     }
   },
 
-  getText: (url: string, options?: RequestOptions): Promise<string> =>
-    request(url, {}, response => response.text(), options),
+  /** A web page, and the address its redirects led to */
+  getPage: (url: string): Promise<{ address: string; html: string }> =>
+    request(url, {}, async response => ({ address: response.url, html: await response.text() }), undefined),
 
   /** A POST with a JSON body, read to the end: a search's stream ends once its results are ready */
   postText: (url: string, body: unknown, accept: string, options?: RequestOptions): Promise<string> =>

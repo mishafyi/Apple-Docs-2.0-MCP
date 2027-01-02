@@ -63,6 +63,14 @@ describe('httpClient', () => {
     expect(second).not.toBe(first);
   });
 
+  it('gives a web page with the address its redirects led to', async () => {
+    const documentation = 'https://developer.apple.com/documentation/uikit/uiview';
+    fetchMock.mockResolvedValue(Object.defineProperty(answer(200, '<main></main>'), 'url', { value: documentation }));
+
+    await expect(httpClient.getPage('https://developer.apple.com/reference/uikit/uiview'))
+      .resolves.toEqual({ address: documentation, html: '<main></main>' });
+  });
+
   it('sends Safari headers with its own Accept, and a search its JSON body', async () => {
     fetchMock.mockResolvedValue(answer(200, '{"kind":"searchFinished"}'));
 

@@ -16,7 +16,6 @@ import { connectClient } from './helpers/test-helpers.js';
 vi.mock('../src/utils/http-client.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../src/utils/http-client.js')>(),
   httpClient: {
-    getText: vi.fn().mockResolvedValue('<html><body><ul class="search-results"></ul></body></html>'),
     postText: vi.fn().mockResolvedValue(JSON.stringify({ kind: 'search', diff: { append: '{"results":[{}]}' } })),
     get: vi.fn().mockResolvedValue({
       ok: true,
@@ -266,13 +265,9 @@ describe('Response Format Validation', () => {
     });
 
     it('should handle large responses gracefully', async () => {
-      const largeHtml = '<html><body><ul class="search-results">' + 
-        '<li class="search-result">'.repeat(100) +
-        '<article><h1>Test Result</h1><p>Description</p></article></li>'.repeat(100) +
-        '</ul></body></html>';
-      
       const { httpClient } = await import('../src/utils/http-client.js');
-      (httpClient.getText as Mock).mockResolvedValueOnce(largeHtml);
+      const results = Array.from({ length: 100 }, () => ({}));
+      (httpClient.postText as Mock).mockResolvedValueOnce(JSON.stringify({ kind: 'search', diff: { append: JSON.stringify({ results }) } }));
 
       const response = await call('search_apple_docs', { query: 'SwiftUI' });
       

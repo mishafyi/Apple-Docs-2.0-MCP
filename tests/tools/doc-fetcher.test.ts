@@ -7,7 +7,7 @@ vi.mock('../../src/utils/http-client.js', async (importOriginal) => ({
   ...await importOriginal<typeof import('../../src/utils/http-client.js')>(),
   httpClient: {
     getJson: vi.fn(),
-    getText: vi.fn(),
+    getPage: vi.fn(),
   },
 }));
 
@@ -230,11 +230,21 @@ describe('fetchAppleDocJson', () => {
   });
 
   it('reads any other video\'s web page, and no forum thread', async () => {
-    (httpClient.getText as Mock).mockResolvedValue('<main><h1>Price your app</h1><p>Welcome to this tech talk.</p></main>');
+    const talk = 'https://developer.apple.com/videos/play/tech-talks/111386/';
+    (httpClient.getPage as Mock).mockResolvedValue({ address: talk, html: '<main><h1>Price your app</h1><p>Welcome to this tech talk.</p></main>' });
 
-    expect((await fetchAppleDocJson('https://developer.apple.com/videos/play/tech-talks/111386/', swift)).content[0].text)
-      .toContain('Welcome to this tech talk.');
+    expect((await fetchAppleDocJson(talk, swift)).content[0].text).toContain('Welcome to this tech talk.');
     await expect(fetchAppleDocJson('https://developer.apple.com/forums/thread/1', swift)).rejects.toThrow('open the thread in a browser');
+  });
+
+  it('reads the documentation page an older address leads to', async () => {
+    (httpClient.getPage as Mock).mockResolvedValue({ address: mockDocUrl, html: '<body></body>' });
+    (httpClient.getJson as Mock).mockResolvedValue(mockData.docJsonData);
+
+    const text = (await fetchAppleDocJson('https://developer.apple.com/reference/uikit/uiview', swift)).content[0].text;
+
+    expect(text).toContain('# UIView');
+    expect(text).toContain(`(${mockDocUrl})`);
   });
 
   describe('links and listed pages', () => {
