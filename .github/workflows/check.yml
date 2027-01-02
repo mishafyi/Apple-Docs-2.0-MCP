@@ -18,7 +18,7 @@ jobs:
       # -e: the inspector passes its own environment on to no server
       CALL: npx -y @modelcontextprotocol/inspector --cli -e DO_NOT_TRACK=1 npx -y apple-docs-2.0-mcp --method tools/call --tool-name
     steps:
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Search

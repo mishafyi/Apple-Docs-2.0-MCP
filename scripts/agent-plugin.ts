@@ -44,7 +44,7 @@ export const FILES: Readonly<Record<string, object>> = {
 
 /** What it copies as it is, from and to */
 export const COPIES: Readonly<Record<string, string>> = {
-  LICENSE: 'agent-plugin/LICENSE', 'assets/logo.png': 'agent-plugin/assets/logo.png', skills: 'agent-plugin/skills',
+  LICENSE: 'agent-plugin/LICENSE', 'SECURITY.md': 'agent-plugin/SECURITY.md', 'assets/logo.png': 'agent-plugin/assets/logo.png', skills: 'agent-plugin/skills',
 };
 
 /** A file's content as it is written */
